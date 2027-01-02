@@ -160,7 +160,7 @@
 				to_chat(user, "<span class='warning'>\The [thebaton] doesn't have a cell.</span>")
 				..()
 				return
-			if(!thebaton.bcell.maxcharge > thebaton.hitcost)
+			if(thebaton.bcell.maxcharge < thebaton.hitcost)
 				to_chat(user, "<span class='warning'>\The [thebaton] doesn't have enough charge.</span>")
 				..()
 				return

@@ -195,7 +195,7 @@
 			update_shield_icons = 2
 			check_shield_icons()
 			connect_to_network()
-		else if(!linked_shielding.len > 0)
+		else if(!linked_shielding.len)
 			W.playtoolsound(src, 75)
 			user.visible_message("[user.name] unsecures the [src.name].", \
 				"You remove the anchor bolts.", \

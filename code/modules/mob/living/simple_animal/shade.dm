@@ -222,7 +222,7 @@
 	if(!forced)
 		var/confirm = alert("Are you sure you want to seal your ego? This action cannot be undone and your current knowledge will be lost forever.", "Confirm Suicide", "Yes", "No")
 
-		if(!confirm == "Yes")
+		if(confirm != "Yes")
 			return
 
 		if(stat != CONSCIOUS)

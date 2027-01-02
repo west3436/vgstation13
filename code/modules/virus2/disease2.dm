@@ -618,7 +618,7 @@ var/global/list/disease2_list = list()
 				var/change = rand(1,5)
 				robustness = min(100,robustness + change)
 				for(var/datum/disease2/effect/e in effects)
-					if(can_focus_effect && !e.stage == effect_being_focused)
+					if(can_focus_effect && e.stage != effect_being_focused)
 						continue
 					e.multiplier_tweak(0.1)//all effects get their strength increased
 					minormutate()// a random effect has a 20% chance of getting its chance re-rolled between its initial value and max chance.
@@ -633,7 +633,7 @@ var/global/list/disease2_list = list()
 				var/change = rand(1,5)
 				robustness = max(0,robustness - change)
 				for(var/datum/disease2/effect/e in effects)
-					if(can_focus_effect && !e.stage == effect_being_focused)
+					if(can_focus_effect && e.stage != effect_being_focused)
 						continue
 					e.multiplier_tweak(-0.1)//all effects get their strength reduced
 					minormutate()// a random effect has a 20% chance of getting its chance re-rolled between its initial value and max chance.

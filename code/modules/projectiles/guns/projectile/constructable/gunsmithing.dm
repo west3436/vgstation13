@@ -713,7 +713,8 @@
 			qdel(W)
 		if(istype(W, /obj/item/weapon/barricade_kit))
 			var/obj/item/weapon/barricade_kit/BK = W
-			if(!BK.kit_uses >= 3)
+			if(BK.kit_uses < 3)
+				to_chat(user, "<span class='warning'>\The [BK] doesn't have enough planks and nails left for that.</span>")
 				return
 			if(do_after(user, src, 3 SECONDS))
 				to_chat(user, "<span class='notice'>You create a wooden frame for the [src].</span>")

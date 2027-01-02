@@ -206,7 +206,7 @@ var/global/list/obj/machinery/field_generator/field_gen_list = list()
 
 
 /obj/machinery/field_generator/proc/start_fields()
-	if(!src.state == 2 || !anchored)
+	if(src.state != 2 || !anchored)
 		turn_off()
 		return
 	spawn(1)

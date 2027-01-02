@@ -470,7 +470,7 @@ trans_to_atmos(var/datum/gas_mixture/target, var/amount=1, var/multiplier=1, var
 						reaction_occured = 1
 						break
 					if(NO_REACTION_UNMET_TEMP_COND)
-						skip_flags &= !SKIP_RXN_CHECK_ON_HEATING
+						skip_flags &= ~SKIP_RXN_CHECK_ON_HEATING
 	while(reaction_occured)
 
 	if(any_reactions)
@@ -881,7 +881,7 @@ trans_to_atmos(var/datum/gas_mixture/target, var/amount=1, var/multiplier=1, var
 		return 0
 
 	for(var/datum/reagent/R in reagent_list)
-		if(strict && !R.type == reagent_type)
+		if(strict && R.type != reagent_type)
 			continue
 		if(!istype(R,reagent_type))
 			continue

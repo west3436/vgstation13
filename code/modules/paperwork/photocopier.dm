@@ -222,7 +222,7 @@
 			to_chat(ass, "<span class='notice'>You feel a slight pressure on your ass.</span>")
 	else if(href_list["min"])
 		if(copying)
-			if(!alert("Cancel current print job?","","Yes","No") == "Yes")
+			if(alert("Cancel current print job?","","Yes","No") != "Yes")
 				to_chat(usr, "<span class='warning'>Must wait for current print job to finish.</span>")
 				return
 			copying = 0
@@ -231,7 +231,7 @@
 			updateUsrDialog()
 	else if(href_list["add"])
 		if(copying)
-			if(!alert("Cancel current print job?","","Yes","No") == "Yes")
+			if(alert("Cancel current print job?","","Yes","No") != "Yes")
 				to_chat(usr, "<span class='warning'>Must wait for current print job to finish.</span>")
 				return
 			copying = 0
@@ -240,7 +240,7 @@
 			updateUsrDialog()
 	else if(href_list["aipic"])
 		if(copying)
-			if(!alert("Cancel current print job?","","Yes","No") == "Yes")
+			if(alert("Cancel current print job?","","Yes","No") != "Yes")
 				to_chat(usr, "<span class='warning'>Must wait for current print job to finish.</span>")
 				return
 			copying = 0
@@ -275,7 +275,7 @@
 		updateUsrDialog()
 	else if(href_list["colortoggle"])
 		if(copying)
-			if(!alert("Cancel current print job?","","Yes","No") == "Yes")
+			if(alert("Cancel current print job?","","Yes","No") != "Yes")
 				to_chat(usr, "<span class='warning'>Must wait for current print job to finish.</span>")
 				return
 			copying = 0
@@ -302,7 +302,7 @@
 
 /obj/machinery/photocopier/attackby(obj/item/O, mob/user)
 	if(copying)
-		if(!alert("Cancel current print job?","","Yes","No") == "Yes")
+		if(alert("Cancel current print job?","","Yes","No") != "Yes")
 			to_chat(usr, "<span class='warning'>Must wait for current print job to finish.</span>")
 			return
 		copying = 0

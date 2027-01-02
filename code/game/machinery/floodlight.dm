@@ -59,7 +59,7 @@
 		on = 0
 		set_light(0)
 	else
-		if(!cell || !cell.charge > powercost)
+		if(!cell || cell.charge <= powercost)
 			return
 		on = 1
 		set_light(brightness_on)

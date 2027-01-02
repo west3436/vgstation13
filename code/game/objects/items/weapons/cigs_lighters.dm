@@ -178,7 +178,7 @@ MATCHBOXES ARE ALSO IN FANCY.DM
 		try_hotspot_expose(source_temperature, SMALL_FLAME, -1)
 
 /obj/item/weapon/match/strike_anywhere/afterattack(atom/target, mob/user, prox_flags)
-	if(!prox_flags == 1)
+	if(!prox_flags)
 		return
 
 	if(!(get_turf(src) == get_turf(user)))

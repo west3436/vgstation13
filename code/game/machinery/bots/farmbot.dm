@@ -407,7 +407,7 @@
 			mode = 0
 
 /obj/machinery/bot/farmbot/proc/refill()
-	if ( !tank || !tank.reagents.total_volume > 600 || !istype(target,/obj/structure/wc/sink) )
+	if ( !tank || tank.reagents.total_volume > 600 || !istype(target,/obj/structure/wc/sink) )
 		mode = 0
 		target = null
 		return

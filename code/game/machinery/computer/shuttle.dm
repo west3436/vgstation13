@@ -35,7 +35,7 @@
 			return 0
 		switch(choice)
 			if("Authorize")
-				if(!emergency_shuttle.location == 1)
+				if(emergency_shuttle.location != 1)
 					return
 				src.authorized -= W:registered_name
 				src.authorized += W:registered_name
