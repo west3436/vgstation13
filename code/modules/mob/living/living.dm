@@ -1502,10 +1502,11 @@ Thanks.
 	visual determines whether the proc damages eyes (in the living/carbon/human proc). 1 for no damage
 	override_blindness_check = 1 means that it'll display a flash even if the mob is blind
 	affect_silicon = 0 means that the flash won't affect silicons at all.
+	Returns 1 if the mob saw the flash, even if its eyes weren't damaged.
 
 */
 /mob/living/proc/flash_eyes(intensity = 1, override_blindness_check = 0, affect_silicon = 0, visual = 0, type = /obj/abstract/screen/fullscreen/flash)
-	if(override_blindness_check || !(disabilities & BLIND))
+	if(override_blindness_check || !(sdisabilities & BLIND))
 		// flick("e_flash", flash)
 		overlay_fullscreen("flash", type)
 		return 1

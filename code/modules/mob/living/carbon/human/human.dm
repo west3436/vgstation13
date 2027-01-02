@@ -2023,10 +2023,8 @@ var/datum/record_organ //This is just a dummy proc, not storing any variables he
 	if(..()) // we've been flashed
 		var/datum/organ/internal/eyes/eyes = internal_organs_by_name["eyes"]
 		var/damage = intensity - eyecheck()
-		if(visual)
-			return
-		if(!eyes)
-			return
+		if(visual || !eyes)
+			return 1
 		switch(damage)
 			if(0)
 				to_chat(src, "<span class='notice'>Something bright flashes in the corner of your vision!</span>")
@@ -2053,11 +2051,11 @@ var/datum/record_organ //This is just a dummy proc, not storing any variables he
 					disabilities |= NEARSIGHTED
 				else if(prob(eyes.damage - 25))
 					to_chat(src, "<span class='warning'>You can't see anything!</span>")
-					disabilities |= BLIND
+					sdisabilities |= BLIND
 			else
 				to_chat(src, "<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>")
 		return 1
-	else
+	else if(!is_blind())
 		to_chat(src, "<span class='notice'>Something bright flashes in the corner of your vision!</span>")
 
 /mob/living/carbon/human/reset_layer()
