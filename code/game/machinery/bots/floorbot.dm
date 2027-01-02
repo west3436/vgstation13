@@ -183,6 +183,10 @@ var/global/list/floorbot_targets=list()
 /obj/machinery/bot/floorbot/can_path()
 	return !repairing
 
+/obj/machinery/bot/floorbot/give_up_target()
+	floorbot_targets -= target
+	..()
+
 /obj/machinery/bot/floorbot/process_bot()
 	if(repairing)
 		return

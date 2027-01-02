@@ -344,6 +344,11 @@ Auto Patrol: []"},
 /obj/machinery/bot/ed209/can_path()
 	return !cuffing
 
+// We can shoot at a target that we can't walk to.
+/obj/machinery/bot/ed209/give_up_target()
+	if(summoned)
+		..()
+
 /obj/machinery/bot/ed209/process_bot()
 	if (can_abandon_target())
 		target = null

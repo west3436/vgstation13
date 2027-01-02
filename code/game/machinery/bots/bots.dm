@@ -1,5 +1,7 @@
 #define MAX_PATHING_ATTEMPTS 15
 #define BEACON_TIMEOUT 15 // Process calls
+#define PATH_RETRY_DELAY (5 SECONDS) // How long a bot waits after finding no path before it searches again
+#define MAX_FAILED_PATH_SEARCHES 3 // How many searches in a row can find no path before the bot gives up on its target
 
 #define SEC_BOT 1 // Secutritrons (Beepsky) and ED-209s
 #define MULE_BOT 2 // MULEbots
@@ -53,6 +55,8 @@
 	var/atom/target 				//The target of our path, could be a turf, could be a person, could be mess
 	var/list/old_targets = list()			//Our previous targets, so we don't get caught constantly going to the same spot. Order as pointer => int (Time to forget)
 	var/list/path = list() //Our regular path
+	var/next_path_search = 0 // world.time before which we don't look for a path to our target again
+	var/failed_path_searches = 0 // Searches that found no path since our last step towards a target
 
 	var/beacon_freq = 1445		// navigation beacon frequency
 	var/control_freq = 1447		// bot control frequency
@@ -67,6 +71,7 @@
 	var/auto_patrol = 0		// set to make bot automatically patrol
 	var/waiting_for_patrol = FALSE // Are we waiting for a beacon to give us a clear path? (in order to avoid calling for a path more than once)
 	var/list/patrol_path = list() //Our patroling path
+	var/next_patrol_search = 0 // Same as next_path_search, but for our patrol path
 
 	var/current_pathing = 0 // Safety check for recursive movement
 	var/look_for_target = FALSE // Are we currently calculating a path to a target?
@@ -145,6 +150,7 @@
 	if (summoned)
 		return FALSE
 
+	failed_path_searches = 0
 	look_for_target = TRUE
 	target_selection()
 	look_for_target = FALSE
@@ -155,6 +161,14 @@
 // Will we continue chasing our target or not?
 /obj/machinery/bot/proc/can_abandon_target()
 	return (!target || target.gcDestroyed || get_dist(src, target) > target_chasing_distance) && !look_for_target &&!summoned
+
+// Drop a target we can't find a path to, and leave it alone for a while. Override for bots that can still do something from afar.
+/obj/machinery/bot/proc/give_up_target(var/time_to_forget = BOT_OLDTARGET_FORGET_DEFAULT)
+	if(target && !summoned)
+		add_oldtarget(ismob(target) ? target.name : target, time_to_forget)
+	summoned = FALSE
+	target = null
+	path = list()
 
 //Set time_to_forget to -1 to never forget it
 /obj/machinery/bot/proc/add_oldtarget(var/old_target, var/time_to_forget = BOT_OLDTARGET_FORGET_DEFAULT)
@@ -167,6 +181,8 @@
 
 /obj/machinery/bot/proc/decay_oldtargets()
 	for(var/i in old_targets)
+		if(old_targets[i] < 0) // Never forgotten
+			continue
 		log_path_bot("old target: [i] [old_targets[i]]")
 		if(--old_targets[i] <= 0)
 			remove_oldtarget(i)
@@ -205,8 +221,7 @@
 		return at_path_target()
 	if(!length(path)) //It is assumed we gain a path through process_bot()
 		if(target)
-			calc_path(target)
-			if (path && length(path))
+			if(world.time >= next_path_search && search_path())
 				process_path()
 			return 1
 		return  0
@@ -220,6 +235,7 @@
 		if(get_turf(src) == next)
 			path -= next
 			frustration = 0
+			failed_path_searches = 0
 			on_path_step(next)
 		else
 			frustration++
@@ -243,7 +259,8 @@
 	if(frustration > 5)
 		summoned = FALSE // Let's not try again.
 		if (target && !target.gcDestroyed)
-			calc_path(target, next)
+			frustration = 0
+			search_path(next)
 		else
 			target = null
 			path = list()
@@ -310,7 +327,7 @@
 /obj/machinery/bot/proc/find_patrol_path()
 	if (summoned)
 		return
-	if(waiting_for_patrol)
+	if(waiting_for_patrol || world.time < next_patrol_search)
 		return
 	if(awaiting_beacon++)
 		log_path_beacon("awaiting beacon:[awaiting_beacon]")
@@ -488,6 +505,8 @@
 				summoned = TRUE
 				destination = get_turf(signal.source)
 				target = get_turf(signal.source)
+				next_path_search = 0
+				failed_path_searches = 0
 			path = list()
 			patrol_path = list()
 			destinations_queue = list()
@@ -541,6 +560,18 @@
 /obj/machinery/bot/proc/return_status()
 	return "Idle"
 
+// Looks for a path to our target. If there is none we wait before searching again, and after a few tries we give up on it.
+/obj/machinery/bot/proc/search_path(var/turf/avoid = null)
+	calc_path(target, avoid)
+	if(length(path))
+		return TRUE
+	next_path_search = world.time + PATH_RETRY_DELAY
+	failed_path_searches++
+	if(failed_path_searches >= MAX_FAILED_PATH_SEARCHES)
+		failed_path_searches = 0
+		give_up_target()
+	return FALSE
+
 // Bots move cardinally, hence get_walkable_path_to. `avoid` is a turf to route around.
 /obj/machinery/bot/proc/calc_path(var/target, var/turf/avoid = null)
 	ASSERT(target)
@@ -554,6 +585,8 @@
 	patrol_path = get_walkable_path_to(src, target, max_distance = 300, mintargetdist = 0, id = botcard, simulated_only = !(bot_flags & BOT_SPACEWORTHY), exclude = avoid)
 	log_path_bot("patrol path is [length(patrol_path)]")
 	waiting_for_patrol = FALSE
+	if(!length(patrol_path) && loc != target) // There is also no path when we're already there
+		next_patrol_search = world.time + PATH_RETRY_DELAY
 	return TRUE
 
 
