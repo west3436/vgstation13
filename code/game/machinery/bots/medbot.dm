@@ -311,6 +311,13 @@ var/list/firstaid_exceptions = list(
 /obj/machinery/bot/medbot/can_path()
 	return !(stunned || currently_healing)
 
+// Keep our patient when we end up on their tile, so that process_bot() can medicate them.
+/obj/machinery/bot/medbot/at_path_target()
+	if(!ismob(target))
+		return ..()
+	path = list()
+	return TRUE
+
 /obj/machinery/bot/medbot/process_bot()
 	if(stunned)
 		stunned--
@@ -433,7 +440,7 @@ var/list/firstaid_exceptions = list(
 			reagent_glass.reagents.reaction(target, 2)
 			succesful_inject = 1
 		else
-			if(!target.reagents.has_reagent(reagent_id) && !emagged) //Somebody got there first
+			if(emagged == 2 || !target.reagents.has_reagent(reagent_id)) //Somebody got there first, not that a malfunctioning bot cares
 				target.reagents.add_reagent(reagent_id,injection_amount)
 				succesful_inject = 1
 	if(succesful_inject)
