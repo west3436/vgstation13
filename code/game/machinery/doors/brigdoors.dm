@@ -62,8 +62,8 @@
 	if((stat & (FORCEDISABLE|NOPOWER|BROKEN)) || !timing)
 		return
 	if(timeleft <= 0)
-		timer_end() // open doors, reset timer, clear status screen
 		timing = FALSE
+		timer_end() // open doors, reset timer, clear status screen
 		return
 	timeleft -= (SS_WAIT_FAST_OBJECTS/(1 SECONDS)) //this is a fast object
 	updateUsrDialog()
@@ -174,6 +174,8 @@
 	usr.set_machine(src)
 	if(href_list["timing"])
 		timing = text2num(href_list["timing"])
+		if(!timing)
+			timer_end()
 	else if(href_list["tp"])
 		timeleft += text2num(href_list["tp"])
 		timeleft = clamp(round(timeleft), 0, 3600)
@@ -201,7 +203,8 @@
 		var/disp1 = uppertext(id_tag)
 		var/disp2 = "[add_zero(num2text((timeleft / 60) % 60),2)]~[add_zero(num2text(timeleft % 60), 2)]"
 		spawn(0.5 SECONDS)
-			update_display(disp1, disp2)
+			if(timing) // It may have been stopped since
+				update_display(disp1, disp2)
 	else
 		update_display("SET","TIME")
 
