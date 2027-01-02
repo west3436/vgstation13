@@ -127,7 +127,7 @@
 	if (selected_color in available_colors)
 		selected_color = available_colors[selected_color]
 	if(mass_colour && world.time < last_colouration + colouring_delay)
-		return "We aren't ready to mass paint again; please wait [(last_colouration+colouring_delay)-world.time] more seconds!"
+		return "We aren't ready to mass paint again; please wait [round((last_colouration + colouring_delay - world.time) / 10, 0.1)] more seconds!"
 	if(mass_colour && istype(O, /obj/machinery/atmospherics/unary/cap))
 		var/obj/machinery/atmospherics/unary/cap/cap = O
 		var/obj/machinery/atmospherics/pipe/maybe_pipe_to_colour = cap.node1

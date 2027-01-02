@@ -285,9 +285,7 @@ var/specops_shuttle_timeleft = 0
 		if (!specops_can_move())
 			to_chat(usr, "<span class='notice'>Central Command will not allow the Special Operations shuttle to return yet.</span>")
 			if(world.time <= specops_shuttle_timereset)
-				if (((world.time - specops_shuttle_timereset)/10) > 60)
-					to_chat(usr, "<span class='notice'>[-((world.time - specops_shuttle_timereset)/10)/60] minutes remain!</span>")
-				to_chat(usr, "<span class='notice'>[-(world.time - specops_shuttle_timereset)/10] seconds remain!</span>")
+				to_chat(usr, "<span class='notice'>[round((specops_shuttle_timereset - world.time) / 10, 1)] seconds remain!</span>")
 			return
 
 		to_chat(usr, "<span class='notice'>The Special Operations shuttle will arrive at Central Command in [(SPECOPS_MOVETIME/10)] seconds.</span>")

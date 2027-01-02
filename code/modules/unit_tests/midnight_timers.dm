@@ -117,6 +117,17 @@
 	console.specops_shuttle_timereset = world.time - 1
 	TEST_ASSERT(specops_can_move(), "The special operations shuttle can't move after its return delay is over.")
 
+/datum/unit_test/midnight_timers/pipe_painter/start()
+	var/obj/machinery/atmospherics/pipe/simple/pipe = allocate(/obj/machinery/atmospherics/pipe/simple)
+	var/obj/item/device/rcd/rpd/painter = allocate(/obj/item/device/rcd/rpd)
+	var/datum/rcd_schematic/paint_pipes/schematic = new(painter)
+	schematic.mass_colour = TRUE
+	schematic.colouring_delay = 5 SECONDS
+	schematic.last_colouration = world.time
+	var/message = schematic.attack(pipe)
+	qdel(schematic)
+	TEST_ASSERT(findtext(message, "please wait 5 more seconds"), "The pipe painter with 5 seconds to wait said: [message]")
+
 // Proximity sensors tell fast movement from slow by this.
 /datum/unit_test/midnight_timers/move_speed/start()
 	var/obj/item/mover = allocate(/obj/item, get_test_centre())
