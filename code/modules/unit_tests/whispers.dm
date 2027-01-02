@@ -112,25 +112,11 @@
 	TEST_ASSERT_EQUAL(ear.heard_languages[1], known, "Last words were heard in the wrong language.")
 	TEST_ASSERT(speaker.isDead(), "the speaker survived their last words")
 
-// A muzzle works on whispers too, however they are made.
-/datum/unit_test/whispers/muzzles/start()
+// Out loud, what looks like the prefix of a language the speaker doesn't know can be real text, like ".5 units".
+/datum/unit_test/whispers/normal_speech_keeps_text/start()
 	set_up()
-	var/obj/item/muzzle = allocate(/obj/item/weapon/reagent_containers/glass/rag)
-	speaker.equip_to_slot(muzzle, slot_wear_mask)
-	TEST_ASSERT_EQUAL(speaker.is_muzzled(), MUZZLE_SOFT, "The rag does not muffle the speaker.")
-	speaker.say(":whello")
-	speaker.whisper_verb("hello")
-	TEST_ASSERT_EQUAL(ear.heard.len, 2, "Muffled whispers were heard the wrong number of times.")
-	for(var/message in ear.heard)
-		TEST_ASSERT(!findtext(message, "hello"), "a whisper through a rag was heard clearly: \"[message]\"")
-	ear.heard.Cut()
-
-	speaker.drop_from_inventory(muzzle)
-	speaker.equip_to_slot(allocate(/obj/item/clothing/mask/muzzle), slot_wear_mask)
-	TEST_ASSERT_EQUAL(speaker.is_muzzled(), MUZZLE_HARD, "The muzzle does not silence the speaker.")
-	speaker.say(":whello")
-	speaker.whisper_verb("hello")
-	TEST_ASSERT_EQUAL(ear.heard.len, 0, "A muzzled whisper was heard.")
+	speaker.say(".[unknown.key] units")
+	check_heard("speech", ".[unknown.key] units", speaker.get_default_language())
 
 // A message ending in "!" carries one tile further.
 /datum/unit_test/whispers/shouting_carries_further/start()

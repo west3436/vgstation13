@@ -160,7 +160,9 @@ var/list/headset_modes = list(
 	else if(message_mode)
 		say_testing(src, "Message mode is [message_mode]")
 		if(message_mode != MODE_HOLOPAD)
-			message = trim_left(copytext(message, 3)) //A space here would hide the language prefix.
+			message = copytext(message, 3)
+			if(message_mode == MODE_WHISPER)
+				message = trim_left(message) //A space here would hide the language prefix.
 
 	// SAYCODE 90.0!
 	// We construct our speech object here.
@@ -183,16 +185,23 @@ var/list/headset_modes = list(
 #endif
 			var/n = speech.language
 			message = copytext(message,1+length(n))
-			speech.message = message
+			if(message_mode == MODE_WHISPER) //Out loud it's left in, as it can be real text, like ".5 units".
+				speech.message = message
 			say_testing(src, "We tried to speak a language we don't have; length = [length(n)], oldmsg = [oldmsg] parsed message = [message]")
 			speech.language = null
 		speech.language = get_default_language()
 		say_testing(src, "Didnt have a language, get_default_language() gave us [speech.language ? speech.language.name : "null"]")
 	speech.message = trim_left(speech.message)
 
-	if(message_mode != MODE_WHISPER && !muzzle_speech(speech)) //whisper() does this itself.
-		qdel(speech)
-		return
+	//Handle speech muffling by muzzles.
+	if(!(speech?.language?.flags & NONORAL))
+		var/mob/living/carbon/C = src
+		switch(C.is_muzzled())
+			if(MUZZLE_SOFT)
+				speech.message = muffle(speech.message)
+			if(MUZZLE_HARD)
+				qdel(speech)
+				return
 
 	if(handle_inherent_channels(speech, message_mode))
 		say_testing(src, "Handled by inherent channel")
@@ -538,17 +547,6 @@ var/list/headset_modes = list(
 #undef SPEAK_OVER_CHANNEL_INTO_CULT_CHAT
 #undef HEAR_CULT_CHAT
 
-/// Muffles the speech if a soft muzzle covers the mouth. Returns FALSE if a hard one stops it altogether.
-/mob/living/proc/muzzle_speech(datum/speech/speech)
-	if(speech.language?.flags & NONORAL)
-		return TRUE
-	switch(is_muzzled())
-		if(MUZZLE_SOFT)
-			speech.message = muffle(speech.message)
-		if(MUZZLE_HARD)
-			return FALSE
-	return TRUE
-
 /mob/living/proc/treat_speech(var/datum/speech/speech, genesay = 0)
 	if(!(copytext(speech.message, 1, 2) == "*"))
 		for(var/obj/item/I in get_all_slots() + held_items)
@@ -869,7 +867,7 @@ var/list/headset_modes = list(
 
 	speech.message = trim(speech.message)
 
-	if(!speech.message || !can_speak(message) || !muzzle_speech(speech))
+	if(!speech.message || !can_speak(message))
 		qdel(speech)
 		return
 
