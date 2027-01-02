@@ -186,9 +186,26 @@ var/global/list/unit_test_autoupdates
 	TEST_ASSERT_EQUAL(ui.full_updates, 1, "a design that was already loaded sent the design list")
 
 	ui.status = UI_INTERACTIVE
+	COOLDOWN_START(ui, refresh_cooldown, 1 SECONDS)
 	parity_act(fab, "remove_design", list("remove_design" = "1Generic"), ui)
 	TEST_ASSERT_EQUAL(length(fab.part_sets["Generic"]), 0, "the design wasn't removed")
 	TEST_ASSERT_EQUAL(ui.full_updates, 2, "removing a design didn't send the design list")
+	TEST_ASSERT(COOLDOWN_FINISHED(ui, refresh_cooldown), "removing a design soon after another change showed the loading screen")
+	parity_act(fab, "remove_design", list("remove_design" = "1Generic"), ui)
+	TEST_ASSERT_EQUAL(ui.full_updates, 2, "removing a design that isn't there sent the design list")
+
+/// A song can be 15 KB long, so its window only gets it when something in it changed
+/datum/unit_test/tgui_autoupdate/song/start()
+	var/obj/structure/piano/piano = allocate(/obj/structure/piano)
+	var/datum/song/song = piano.song
+	var/datum/tgui/unit_test/ui = open_window(song)
+	song.lines = list("C4")
+	song.tempo = world.tick_lag
+	song.repeat = 1
+	song.playing = TRUE
+	song.playsong(ui.user)
+	TEST_ASSERT_EQUAL(song.playing, FALSE, "the song didn't end")
+	TEST_ASSERT_EQUAL(ui.forced_updates + ui.partial_updates, 2, "a song with one repeat should update the window after each time it is played")
 
 /// The ID console used to build the crew manifest again on every update
 /datum/unit_test/tgui_autoupdate/manifest/start()

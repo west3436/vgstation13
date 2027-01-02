@@ -180,11 +180,20 @@
 	// screen and eject are the parent fabricator's branches.
 	if(action == "remove_design" && removable_designs)
 		var/datum/design/part = getTopicDesign(params["remove_design"])
+		if(!part)
+			return TRUE
 		remove_part_from_set(copytext(params["remove_design"], 2), part)
-		update_static_data_for_all_viewers()
+		resend_designs()
 		return TRUE
 
 	return FALSE
+
+/// Shows a changed design list at once. After the usual delay between two full updates, loading or removing designs
+/// one after another would swap the window for the loading screen each time.
+/obj/machinery/r_n_d/fabricator/mechanic_fab/proc/resend_designs()
+	for(var/datum/tgui/window as anything in open_uis)
+		window.refresh_cooldown = 0
+	update_static_data_for_all_viewers()
 
 /obj/machinery/r_n_d/fabricator/mechanic_fab/proc/AddBlueprint(var/obj/item/research_blueprint/blueprint, mob/user)
 	if(!istype(blueprint) || !user) //sanity, yeah
@@ -203,7 +212,7 @@
 		if(!design.materials.len)
 			return 0
 		if(add_part_to_set(src.one_part_set_only ? "Generic" : design.category, design))
-			update_static_data_for_all_viewers()
+			resend_designs()
 			return 1
 		else
 			return 0

@@ -162,11 +162,17 @@
 			line_count++
 
 		repeat--
-		SStgui.update_uis(src)
+		if(repeat >= 0) // The end of the song is shown below
+			SStgui.update_uis(src)
 	playing = 0
 	repeat = 0
+	show_changes(user)
+
+/// Updates every open window once, and opens one for [user] if they closed theirs
+/datum/song/proc/show_changes(mob/user)
 	SStgui.update_uis(src)
-	tgui_interact(user)
+	if(!SStgui.get_open_ui(user, src))
+		tgui_interact(user)
 
 /datum/song/ui_state(mob/user)
 	if(!instrument_state)
@@ -310,8 +316,7 @@
 						lines.Remove(l)
 					else
 						linenum++
-				SStgui.update_uis(src)
-				tgui_interact(usr)
+				show_changes(usr)
 		if("repeat")
 			if(playing)
 				return TRUE
