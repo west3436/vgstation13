@@ -97,6 +97,19 @@
 			TEST_ASSERT(H.knockdown > 0, "Someone on the [side]-pressure side wasn't knocked over.")
 			TEST_ASSERT(H.airflow_speed > 0, "Someone on the [side]-pressure side wasn't moved.")
 
+// Things the same distance from the opening fly off equally fast, whichever side they're on
+/datum/unit_test/airflow/speeds/start()
+	var/obj/item/weapon/extinguisher/west = allocate(/obj/item/weapon/extinguisher, get_test_turf(2, 4))
+	var/obj/item/weapon/extinguisher/east = allocate(/obj/item/weapon/extinguisher, get_test_turf(6, 4))
+	join(make_zone(0, 3, 300), make_zone(4, 8, 0))
+	for(var/obj/item/I in list(west, east))
+		I.last_airflow = -INFINITY
+	edge.flow(edge.A, 40)
+	var/connection_edge/zone/between = edge
+	edge.flow(between.B, -40)
+	TEST_ASSERT(west.airflow_speed > 1, "An item on the high-pressure side wasn't moved.")
+	TEST_ASSERT_EQUAL(east.airflow_speed, west.airflow_speed, "Items on the two sides didn't fly equally fast.")
+
 // Air rushes out to space and pulls things along, but air that rushes in from outside pushes them away
 /datum/unit_test/airflow/outside/start()
 	var/obj/item/wind_test/item = allocate(/obj/item/wind_test, get_test_turf(2, 4))

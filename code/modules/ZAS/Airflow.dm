@@ -154,7 +154,7 @@ atom/movable/GotoAirflowDest(n)
 		return
 
 	if(n < 0)
-		n *= -2 //Back when GotoAirflowDest() and RepelAirflowDest() were separate procs, the latter was called with differential/5 rather than differential/10. This is to maintain consistency.
+		n *= -1
 		xo *= -1
 		yo *= -1
 
