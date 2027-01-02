@@ -93,6 +93,7 @@
 #include "pipenet_init.dm"
 #include "planet_generation.dm"
 #include "point_blank_damage.dm"
+#include "powernets.dm"
 #include "preferences.dm"
 #include "rad_patches.dm"
 #include "radial_finish.dm"
