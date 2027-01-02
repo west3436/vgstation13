@@ -87,7 +87,7 @@ var/static/list/ALL_LIMBS = list(LIMB_HEAD,LIMB_CHEST,LIMB_GROIN,
 	if(valid_facialhairstyles.len)
 		f_style = pick(valid_facialhairstyles)
 
-		return f_style
+	return f_style
 
 /proc/random_name(gender, speciesName = "Human")
 	var/datum/species/S = all_species[speciesName]

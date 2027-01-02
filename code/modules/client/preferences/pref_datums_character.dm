@@ -71,8 +71,8 @@
 	var/datum/preference_setting/f_style = parent.get_pref_datum(/datum/preference_setting/string/f_style)
 	var/datum/preference_setting/h_style = parent.get_pref_datum(/datum/preference_setting/string/h_style)
 
-	f_style.setting = random_facial_hair_style(setting, species)
-	h_style.setting = random_hair_style(setting, species)
+	f_style.setting = random_facial_hair_style(setting, species.setting)
+	h_style.setting = random_hair_style(setting, species.setting)
 	parent.ShowChoices(user)
 
 /datum/preference_setting/enum/gender/sanitize_setting(var/new_setting)
