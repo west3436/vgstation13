@@ -500,9 +500,9 @@ var/stacking_limit = 90
 		spend_midround_threat(latejoin_rule.cost)
 		threat_log += "[worldtime2text()]: Latejoin [latejoin_rule.name] spent [latejoin_rule.cost] (midround budget)"
 		dynamic_stats.measure_threat(threat)
+		var/mob/M = pick(latejoin_rule.assigned)//before execute(), which may turn them into another mob and delete this one
 		if (latejoin_rule.execute())//this should never fail since ready() returned 1
 			latejoin_rule.stillborn = IsRoundAboutToEnd()
-			var/mob/M = pick(latejoin_rule.assigned)
 			message_admins("DYNAMIC MODE: [key_name(M)] joined the station, and was selected by the <font size='3'>[latejoin_rule.name]</font> ruleset.")
 			log_admin("DYNAMIC MODE: [key_name(M)] joined the station, and was selected by the [latejoin_rule.name] ruleset.")
 			executed_rules += latejoin_rule
@@ -756,8 +756,14 @@ var/stacking_limit = 90
 			latejoin_injection_cooldown = round(clamp(exp_distribution(latejoin_injection_cooldown_middle), LATEJOIN_DELAY_MIN, LATEJOIN_DELAY_MAX))
 
 /datum/gamemode/dynamic/mob_destroyed(var/mob/M)
-	for (var/datum/dynamic_ruleset/DR in midround_rules)
-		DR.applicants -= M
+	candidates -= M
+	living_players -= M
+	living_antags -= M
+	dead_players -= M
+	list_observers -= M
+	for (var/datum/dynamic_ruleset/DR in roundstart_rules + latejoin_rules + midround_rules + executed_rules)
+		DR.mob_destroyed(M)
+	forced_latejoin_rule?.mob_destroyed(M)
 
 //Regenerate threat, but no more than our original threat level.
 /datum/gamemode/dynamic/proc/refund_threat(var/regain)

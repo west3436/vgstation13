@@ -135,3 +135,65 @@
 
 	TEST_ASSERT_EQUAL(result, 0, "A forced autotraitor with no candidates was picked.")
 	TEST_ASSERT_EQUAL(dynamic_mode.threat, 50, "A forced autotraitor with no candidates spent threat.")
+
+/// Dynamic has to let go of a deleted mob in all of its lists, whatever became of the ruleset that holds them.
+/datum/unit_test/dynamic/deleted_mob/start()
+	if(!..())
+		return
+	// Picking a ruleset moves it out of the list it came from
+	var/datum/dynamic_ruleset/midround/executed = dynamic_mode.midround_rules[1]
+	dynamic_mode.midround_rules -= executed
+	dynamic_mode.executed_rules += executed
+	dynamic_mode.forced_latejoin_rule = new /datum/dynamic_ruleset/latejoin/infiltrator
+	var/list/rules = dynamic_mode.roundstart_rules + dynamic_mode.latejoin_rules + dynamic_mode.midround_rules + executed + dynamic_mode.forced_latejoin_rule
+
+	var/mob/player = allocate(/mob/living/carbon/human)
+	var/list/holders = list(
+		"the living players" = dynamic_mode.living_players,
+		"the living antags" = dynamic_mode.living_antags,
+		"the dead players" = dynamic_mode.dead_players,
+		"the observers" = dynamic_mode.list_observers,
+		"the ready players" = dynamic_mode.candidates,
+	)
+	for(var/datum/dynamic_ruleset/rule in rules)
+		holders["the assigned players of [rule.type]"] = rule.assigned
+		holders["the applicants of [rule.type]"] = rule.applicants
+		var/datum/dynamic_ruleset/midround/midround_rule = rule
+		if(!istype(midround_rule))
+			holders["the candidates of [rule.type]"] = rule.candidates
+			continue
+		holders["the living players of [rule.type]"] = midround_rule.living_players
+		holders["the living antags of [rule.type]"] = midround_rule.living_antags
+		holders["the dead players of [rule.type]"] = midround_rule.dead_players
+		holders["the observers of [rule.type]"] = midround_rule.list_observers
+		if(istype(rule, /datum/dynamic_ruleset/midround/malf)) // Its trim_candidates() makes it a plain list
+			holders["the candidates of [rule.type]"] = rule.candidates
+			continue
+		for(var/group in list(CURRENT_LIVING_PLAYERS, CURRENT_LIVING_ANTAGS, CURRENT_DEAD_PLAYERS, CURRENT_OBSERVERS))
+			rule.candidates[group] = list()
+			holders["the [group] candidates of [rule.type]"] = rule.candidates[group]
+	for(var/name in holders)
+		holders[name] += player
+
+	qdel(player)
+	for(var/name in holders)
+		if(player in holders[name])
+			TEST_FAIL("A deleted mob is still in [name].")
+
+/// Becoming a grue or a pulse demon deletes the latejoiner's old body. Not a latejoin subtype, as every Dynamic round would get it.
+/datum/dynamic_ruleset/body_swap_test
+	name = "Body Swap Test"
+	repeatable = TRUE // Stays in the latejoin rulesets while it runs, like those two
+
+/datum/dynamic_ruleset/body_swap_test/execute()
+	qdel(pick(assigned))
+	return 1
+
+/datum/unit_test/dynamic/latejoin_body_swap/start()
+	if(!..())
+		return
+	var/datum/dynamic_ruleset/body_swap_test/rule = new
+	dynamic_mode.latejoin_rules += rule
+	rule.assigned += allocate(/mob/living/carbon/human)
+	TEST_ASSERT(dynamic_mode.picking_latejoin_rule(list(rule)), "A latejoin ruleset that replaces the latejoiner's body did not go through.")
+	TEST_ASSERT(rule in dynamic_mode.executed_rules, "A latejoin ruleset that replaces the latejoiner's body was not counted as executed.")

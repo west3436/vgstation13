@@ -54,6 +54,17 @@
 	dead_players = trim_list(candidates[CURRENT_DEAD_PLAYERS], observer_override = TRUE)
 	list_observers = trim_list(candidates[CURRENT_OBSERVERS], observer_override = TRUE)
 
+/datum/dynamic_ruleset/midround/mob_destroyed(var/mob/M)
+	..()
+	living_players -= M
+	living_antags -= M
+	dead_players -= M
+	list_observers -= M
+	for(var/group in list(CURRENT_LIVING_PLAYERS, CURRENT_LIVING_ANTAGS, CURRENT_DEAD_PLAYERS, CURRENT_OBSERVERS))
+		var/list/players = candidates[group]//null for the rulesets that turn candidates into a plain list of mobs
+		if(players)
+			players -= M
+
 //Added observer_override for when we want to count dead players and observers without
 //caring too much about their preferences nor their assigned roles.
 //To be used for trimming dead_players and list_observers.
