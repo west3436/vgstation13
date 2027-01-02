@@ -68,6 +68,7 @@
 #include "mecha_ammo.dm"
 #include "mecha_construction.dm"
 #include "menu_state.dm"
+#include "midnight_timers.dm"
 #include "mind_ui.dm"
 #include "mind_ui_schema.dm"
 #include "mirror_reflection.dm"
