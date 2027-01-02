@@ -32,11 +32,11 @@
 
 /mob/living/MouseDrop(atom/over_object, src_location, over_location, src_control, over_control, params)
 	if(istype(over_object, /turf))
-		var/current_time = world.timeofday
+		var/current_time = REALTIMEOFDAY
 		var/client/C = usr.client
-		//This compares a client variable, click_held_down_time, that gets set by MouseDown() equal to the world.timeofday back then
-		//to MouseDrop's current world.timeofday. If click_held_down_time plus the delay is smaller than
-		//the present world.timeofday then the player is allowed to click-drag their target into the
+		//This compares a client variable, click_held_down_time, that gets set by MouseDown() equal to the REALTIMEOFDAY back then
+		//to MouseDrop's current REALTIMEOFDAY. If click_held_down_time plus the delay is smaller than
+		//the present REALTIMEOFDAY then the player is allowed to click-drag their target into the
 		//floor to click them, which allows better hitting during twitchy combat scenarios
 		if((current_time < C.click_held_down_time + CLICKDRAG_DELAY_WINDOW))
 			if(Adjacent(over_object)) //A turf near it.

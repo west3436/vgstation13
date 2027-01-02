@@ -138,18 +138,18 @@ var/CURRENT_TICKLIMIT = TICK_LIMIT_RUNNING
 	// Sort subsystems by init_order, so they initialize in the correct order.
 	CURRENT_TICKLIMIT = TICK_LIMIT_MC_INIT_DEFAULT
 	sortTim(subsystems, /proc/cmp_subsystem_init)
-	var/time_to_init = world.timeofday
+	var/time_to_init = REALTIMEOFDAY
 	to_chat(world, "<span class='boldannounce'>Initializing subsystems...</span>")
 	initializing = TRUE
 	for (var/datum/subsystem/SS in subsystems)
 		if (SS.flags & SS_NO_INIT)
 			continue
-		SS.Initialize(world.timeofday)
+		SS.Initialize(REALTIMEOFDAY)
 		CHECK_TICK
 	initializing = FALSE
 	CURRENT_TICKLIMIT = TICK_LIMIT_RUNNING
-	time_taken_to_init = world.timeofday - time_to_init
-	time_taken_in_lobby = world.timeofday
+	time_taken_to_init = REALTIMEOFDAY - time_to_init
+	time_taken_in_lobby = REALTIMEOFDAY
 
 	to_chat(world, "<span class='boldannounce'>Initializations complete in [time_taken_to_init / 10] seconds!</span>")
 	world.log << "Initializations complete. Took [time_taken_to_init / 10] seconds."
@@ -236,7 +236,7 @@ var/CURRENT_TICKLIMIT = TICK_LIMIT_RUNNING
 	normalsubsystems += tickersubsystems
 	lobbysubsystems += tickersubsystems
 
-	init_timeofday = world.timeofday
+	init_timeofday = REALTIMEOFDAY
 	init_time = world.time
 
 	iteration = 1
@@ -245,7 +245,7 @@ var/CURRENT_TICKLIMIT = TICK_LIMIT_RUNNING
 	var/list/subsystems_to_check
 	//the actual loop.
 	while (1)
-		tickdrift = max(0, MC_AVERAGE_FAST(tickdrift, (((world.timeofday - init_timeofday) - (world.time - init_time)) / world.tick_lag)))
+		tickdrift = max(0, MC_AVERAGE_FAST(tickdrift, (((REALTIMEOFDAY - init_timeofday) - (world.time - init_time)) / world.tick_lag)))
 		if (processing <= 0)
 			sleep(10)
 			continue

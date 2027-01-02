@@ -1308,7 +1308,7 @@ var/global/floorIsLava = 0
 		return //alert("Round end delayed", null, null, null, null, null)
 	if (!( going ))
 		going = LOBBY_TICKING_RESTARTED
-		ticker.pregame_timeleft = world.timeofday + ticker.remaining_time
+		ticker.pregame_timeleft = REALTIMEOFDAY + ticker.remaining_time
 		to_chat(world, "<b>The game will start soon.</b>")
 		log_admin("[key_name(usr)] removed the delay.")
 	else

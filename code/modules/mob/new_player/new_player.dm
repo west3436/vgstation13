@@ -98,7 +98,7 @@ var/global/list/ready_order = list()
 		if(SSticker.initialized)
 			if(ticker.current_state == GAME_STATE_PREGAME)
 				if(going)
-					stat("Time To Start:", (round(ticker.pregame_timeleft - world.timeofday) / 10)) //rounding because people freak out at decimals i guess
+					stat("Time To Start:", (round(ticker.pregame_timeleft - REALTIMEOFDAY) / 10)) //rounding because people freak out at decimals i guess
 				else
 					stat("Time To Start:", "DELAYED")
 				stat("Players: [totalPlayers]", "Players Ready: [totalPlayersReady]")

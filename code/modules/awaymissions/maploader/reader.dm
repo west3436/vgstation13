@@ -408,7 +408,7 @@ var/list/map_dimension_cache = list()
 		return
 	if(!overwrite && path == get_base_turf(z))
 		return
-	var/timestart = world.timeofday
+	var/timestart = REALTIMEOFDAY
 	var/atom/instance
 	_preloader.setup(attributes, path)
 
@@ -430,7 +430,7 @@ var/list/map_dimension_cache = list()
 	if(use_preloader && instance)//second preloader pass, for those atoms that don't ..() in New()
 		_preloader.load(instance)
 
-	var/timetook2instance = world.timeofday - timestart
+	var/timetook2instance = REALTIMEOFDAY - timestart
 	if(timetook2instance > 1)
 		log_debug("Slow atom instance. [instance] ([instance.type]) at [T?.x],[T?.y],[T?.z] took [timetook2instance/10] seconds to instance.")
 	//if(!instance)

@@ -353,7 +353,7 @@ var/skip_turf_init = FALSE //NEVER change this var for anything other than incre
 			update_mind_uis(current_virtual_z.parent_z) // An open map of its z-level shows it as a planet now
 			SSDayNight.update_lighting(current_virtual_z, immediate = TRUE)
 
-			var/total_time = (world.timeofday - generation_start_time) / 10
+			var/total_time = (REALTIMEOFDAY - generation_start_time) / 10
 			message_admins("Planet '[current_planet.planet_name]' generated successfully at v-level [current_virtual_z.id] in [total_time]s")
 
 			generating = FALSE
@@ -585,7 +585,7 @@ var/skip_turf_init = FALSE //NEVER change this var for anything other than incre
 		return FALSE
 
 	// Initialize generation state
-	generation_start_time = world.timeofday
+	generation_start_time = REALTIMEOFDAY
 	last_progress = null
 	stalled_fires = 0
 	current_planet = new planet_datum

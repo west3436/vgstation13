@@ -3,11 +3,6 @@
 #define MINUTES * 600
 #define HOURS   * 36000
 
-#define MIDNIGHT_ROLLOVER_CHECK (rollovercheck_last_timeofday != world.timeofday ? update_midnight_rollover() : midnight_rollovers)
-#define MIDNIGHT_ROLLOVER		864000	//number of deciseconds in a day
-#define REALTIMEOFDAY (world.timeofday + (MIDNIGHT_ROLLOVER * MIDNIGHT_ROLLOVER_CHECK))
-
-
 #define TimeOfGame (get_game_time())
 
 /proc/get_game_time()

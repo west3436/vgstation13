@@ -94,7 +94,7 @@
 		stack_trace("Error in save_preferences_sqlite [__FILE__] ln:[__LINE__] #: [check.Error()] - [check.ErrorMsg()]")
 		return 0
 	to_chat(user, "Preferences Updated.")
-	lastPolled = world.timeofday
+	lastPolled = REALTIMEOFDAY
 	return 1
 
 /datum/preferences/proc/load_character_sqlite(var/ckey, var/user, var/slot)

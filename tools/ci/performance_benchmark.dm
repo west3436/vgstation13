@@ -49,7 +49,7 @@
 
 var/datum/subsystem/performance_benchmark/performance_benchmark
 /// Global variables are set before the map loads
-var/performance_benchmark_started = world.timeofday
+var/performance_benchmark_started = REALTIMEOFDAY
 
 /datum/subsystem/performance_benchmark/New()
 	performance_benchmark = src
@@ -74,12 +74,12 @@ var/performance_benchmark_started = world.timeofday
 	if(performance_benchmark.init_calls)
 		performance_benchmark.init_costs["[type]"] = list(calls - performance_benchmark.init_calls, .)
 	else // These are all the calls so far, so the seconds have to be too
-		performance_benchmark.init_costs["the map"] = list(calls, (world.timeofday - performance_benchmark_started) / 10)
+		performance_benchmark.init_costs["the map"] = list(calls, (REALTIMEOFDAY - performance_benchmark_started) / 10)
 	performance_benchmark.init_calls = calls
 
 /datum/subsystem/performance_benchmark/Initialize(start_timeofday)
 	var/list/results = list()
-	results["startup_seconds"] = (world.timeofday - world_startup_time) / 10
+	results["startup_seconds"] = (REALTIMEOFDAY - world_startup_time) / 10
 	performance_benchmark_save_profile("startup_procs")
 	results["init"] = init_costs
 	results["types"] = count_types()

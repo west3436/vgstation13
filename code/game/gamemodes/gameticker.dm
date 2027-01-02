@@ -81,7 +81,7 @@ var/datum/controller/gameticker/ticker
 		var/delay_timetotal = DEFAULT_LOBBY_TIME
 #endif
 		if(current_state <= GAME_STATE_PREGAME)
-			pregame_timeleft = world.timeofday + delay_timetotal
+			pregame_timeleft = REALTIMEOFDAY + delay_timetotal
 			to_chat(world, "<B><span class='notice'>Welcome to the pre-game lobby!</span></B>")
 			to_chat(world, "Please, setup your character and select ready. Game will start in [(delay_timetotal) / 10] seconds.")
 		#if !UNIT_TESTS_AUTORUN
@@ -99,16 +99,13 @@ var/datum/controller/gameticker/ticker
 				continue
 			else if(!going && noplayers)
 				going = LOBBY_TICKING
-				pregame_timeleft = world.timeofday + delay_timetotal
+				pregame_timeleft = REALTIMEOFDAY + delay_timetotal
 				noplayers = FALSE
 		#endif
-			if (world.timeofday < (863800 -  delay_timetotal) &&  pregame_timeleft > 863950) // having a remaining time > the max of time of day is bad....
-				pregame_timeleft -= 864000
-				time_taken_in_lobby -= 864000
 			if(!going && !remaining_time)
-				remaining_time = pregame_timeleft - world.timeofday
+				remaining_time = pregame_timeleft - REALTIMEOFDAY
 			if(going == LOBBY_TICKING_RESTARTED)
-				pregame_timeleft = world.timeofday + remaining_time
+				pregame_timeleft = REALTIMEOFDAY + remaining_time
 				going = LOBBY_TICKING
 				remaining_time = 0
 		#if UNIT_TESTS_AUTORUN
@@ -116,7 +113,7 @@ var/datum/controller/gameticker/ticker
 			if(Master.initializing)
 				continue
 		#endif
-			if(going && world.timeofday >= pregame_timeleft)
+			if(going && REALTIMEOFDAY >= pregame_timeleft)
 				current_state = GAME_STATE_SETTING_UP
 	while (!setup())
 
@@ -716,7 +713,7 @@ var/datum/controller/gameticker/ticker
 
 		to_chat(world, "<span class='notice'><B>Enjoy the game!</B></span>")
 		roundstart_timestamp = world.time
-		time_taken_in_lobby = world.timeofday - time_taken_in_lobby
+		time_taken_in_lobby = REALTIMEOFDAY - time_taken_in_lobby
 
 		//Holiday Round-start stuff	~Carn
 		Holiday_Game_Start()

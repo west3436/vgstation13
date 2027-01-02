@@ -405,12 +405,12 @@ var/const/MAX_SAVE_SLOTS = 16
 	if (href_list["action"])
 		switch (href_list["action"])
 			if("save")
-				if(world.timeofday >= (lastPolled + POLLED_LIMIT) || user.client.holder)
+				if(REALTIMEOFDAY >= (lastPolled + POLLED_LIMIT) || user.client.holder)
 					save_preferences_sqlite(user, user.ckey)
 					save_character_sqlite(user.ckey, user, slot)
-					lastPolled = world.timeofday
+					lastPolled = REALTIMEOFDAY
 				else
-					to_chat(user, "You need to wait [round((((lastPolled + POLLED_LIMIT) - world.timeofday) / 10))] seconds before you can save again.")
+					to_chat(user, "You need to wait [round((((lastPolled + POLLED_LIMIT) - REALTIMEOFDAY) / 10))] seconds before you can save again.")
 					//random_character_sqlite(user, user.ckey)
 
 			if("reload")

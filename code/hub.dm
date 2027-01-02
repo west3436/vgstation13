@@ -71,7 +71,7 @@ var/global/byond_hub_playercount = OPEN_TO_HUB_PLAYERCOUNT_DEFAULT
 	if(!ticker || (ticker && !going))
 		s += "<br><b>STARTING</b>"
 	else if(ticker.current_state <= GAME_STATE_PREGAME && going && ticker.pregame_timeleft)
-		s += "<br>Starting: <b>[round(ticker.pregame_timeleft - world.timeofday) / 10]</b>"
+		s += "<br>Starting: <b>[round(ticker.pregame_timeleft - REALTIMEOFDAY) / 10]</b>"
 	else if(ticker.current_state == GAME_STATE_SETTING_UP)
 		s += "<br>Starting: <b>Now</b>"
 	else if(ticker.current_state == GAME_STATE_PLAYING)

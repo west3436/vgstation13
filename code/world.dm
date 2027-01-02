@@ -65,7 +65,7 @@ var/auxtools_path
 	world.Profile(PROFILE_START)
 
 /world/New()
-	world_startup_time = world.timeofday
+	world_startup_time = REALTIMEOFDAY
 
 	src.InitTgs()
 
@@ -75,7 +75,7 @@ var/auxtools_path
 	changelog_hash = md5('html/changelog.html')					//used for telling if the changelog has changed recently
 
 	load_configuration()
-	SSdbcore.Initialize(world.timeofday) // Get a database running, first thing
+	SSdbcore.Initialize(REALTIMEOFDAY) // Get a database running, first thing
 
 	load_mode()
 	load_motd()
