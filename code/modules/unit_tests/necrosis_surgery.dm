@@ -80,20 +80,56 @@
 			step.fail_step(surgeon, patient, LIMB_LEFT_ARM, dropper)
 		TEST_ASSERT(patient.halloss > pain_before, "a scalding dose did not hurt the patient when the step [succeeds ? "succeeded" : "failed"]")
 
-/// Clicking the patient with a container must start the step, but only when the limb is ready for it.
-/datum/unit_test/necrosis_surgery/click/start()
-	allocate(/obj/machinery/optable)
-	var/mob/living/carbon/human/patient = make_patient()
-	patient.Paralyse(100)
-	patient.lying = TRUE
+/// A surgeon aiming at the patient's left arm, holding the container.
+/datum/unit_test/necrosis_surgery/proc/make_surgeon(obj/item/weapon/reagent_containers/container)
 	var/mob/living/carbon/human/surgeon = allocate(/mob/living/carbon/human)
 	surgeon.zone_sel = allocate(/obj/abstract/screen/zone_sel)
 	surgeon.zone_sel.selecting = LIMB_LEFT_ARM
 	surgeon.a_intent = I_HELP
-	var/datum/organ/external/arm = patient.get_organ(LIMB_LEFT_ARM)
+	surgeon.put_in_active_hand(container)
+	return surgeon
 
+/datum/unit_test/necrosis_surgery/proc/make_patient_on_table()
+	var/mob/living/carbon/human/patient = make_patient()
+	patient.Paralyse(100)
+	patient.lying = TRUE
+	return patient
+
+/// Clicking the patient with a container must start the step, instead of feeding, squirting or spraying them.
+/datum/unit_test/necrosis_surgery/click/start()
+	allocate(/obj/machinery/optable)
+	// How much each holds. The dose is 3 units.
+	var/list/cases = list(
+		/obj/item/weapon/reagent_containers/dropper = 5,
+		/obj/item/weapon/reagent_containers/glass/bottle = 30,
+		/obj/item/weapon/reagent_containers/glass/beaker = 30,
+		/obj/item/weapon/reagent_containers/glass/bucket = 30,
+		/obj/item/weapon/reagent_containers/spray = 30,
+		)
+	// With a duration this short, do_mob() doesn't wait.
+	var/datum/surgery_step/treat_necrosis/step = locate() in surgery_steps
+	var/old_duration = step.duration
+	step.duration = 1
+	for(var/container_type in cases)
+		var/mob/living/carbon/human/patient = make_patient_on_table()
+		var/obj/item/weapon/reagent_containers/container = make_container(container_type, list(PERIDAXON = cases[container_type]), 3)
+		var/mob/living/carbon/human/surgeon = make_surgeon(container)
+		surgeon.ClickOn(patient, "left=1")
+		// Only the dropper never fails the step, but a failed one uses up the dose too.
+		TEST_ASSERT(findtext(jointext(patient.attack_log, ""), "[step.type]"), "clicking the patient with [container_type] did not start the step")
+		TEST_ASSERT_EQUAL(container.reagents.total_volume, cases[container_type] - 3, "clicking the patient with [container_type] used the wrong amount")
+		if(istype(container, /obj/item/weapon/reagent_containers/dropper))
+			TEST_ASSERT(!is_dead(patient), "clicking the patient with a dropper did not cure the limb")
+	step.duration = old_duration
+
+/// A click must be left alone unless the limb and the container are ready for the step.
+/datum/unit_test/necrosis_surgery/click_refused/start()
+	allocate(/obj/machinery/optable)
+	var/mob/living/carbon/human/patient = make_patient_on_table()
+	var/datum/organ/external/arm = patient.get_organ(LIMB_LEFT_ARM)
 	var/obj/item/weapon/reagent_containers/dropper = make_container(/obj/item/weapon/reagent_containers/dropper, list(PERIDAXON = 5), 5)
-	surgeon.put_in_active_hand(dropper)
+	var/mob/living/carbon/human/surgeon = make_surgeon(dropper)
+
 	arm.open = 2
 	TEST_ASSERT(!dropper.preattack(patient, surgeon, TRUE), "the step started before the dead tissue was cut away")
 	arm.open = 3
@@ -104,18 +140,12 @@
 	surgeon.zone_sel.selecting = LIMB_RIGHT_ARM
 	TEST_ASSERT(!dropper.preattack(patient, surgeon, TRUE), "the step started on a healthy limb")
 	surgeon.zone_sel.selecting = LIMB_LEFT_ARM
+	TEST_ASSERT_EQUAL(dropper.reagents.total_volume, 5, "a refused step used up medicine")
 
 	var/obj/item/weapon/reagent_containers/glass/bottle/closed = make_container(/obj/item/weapon/reagent_containers/glass/bottle, list(PERIDAXON = 10), 10)
 	closed.flags &= ~OPENCONTAINER
 	TEST_ASSERT(!closed.preattack(patient, surgeon, TRUE), "the step started with a closed bottle")
-	TEST_ASSERT_EQUAL(dropper.reagents.total_volume, 5, "a refused step used up medicine")
-
-	// The dropper never fails the step. With a duration this short, do_mob() doesn't wait.
-	var/datum/surgery_step/treat_necrosis/step = locate() in surgery_steps
-	var/old_duration = step.duration
-	step.duration = 1
-	var/handled = dropper.preattack(patient, surgeon, TRUE)
-	step.duration = old_duration
-	TEST_ASSERT(handled, "clicking the patient with a dropper did not start the step")
-	TEST_ASSERT(!is_dead(patient), "clicking the patient with a dropper did not cure the limb")
-	TEST_ASSERT(dropper.reagents.is_empty(), "the dropper was not used up")
+	var/obj/item/weapon/reagent_containers/water = make_container(/obj/item/weapon/reagent_containers/glass/beaker, list(WATER = 10), 10)
+	TEST_ASSERT(!water.preattack(patient, surgeon, TRUE), "the step started without peridaxon")
+	var/obj/item/weapon/reagent_containers/syringe = make_container(/obj/item/weapon/reagent_containers/syringe, list(PERIDAXON = 10), 5)
+	TEST_ASSERT(!syringe.preattack(patient, surgeon, TRUE), "the step started with a syringe")
