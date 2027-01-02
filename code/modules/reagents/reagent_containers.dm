@@ -120,6 +120,24 @@ var/list/LOGGED_SPLASH_REAGENTS = list(FUEL, THERMITE)
 /obj/item/weapon/reagent_containers/attack_self(mob/user as mob)
 	return
 
+/obj/item/weapon/reagent_containers/preattack(atom/target, mob/user, proximity_flag, click_parameters)
+	. = ..()
+	if(!. && proximity_flag && ishuman(target))
+		return treat_necrosis(target, user)
+
+/// Applies peridaxon to a dead limb that surgery has made ready for it, instead of feeding, squirting or spraying the patient.
+/// Returns TRUE if the surgery step was attempted.
+/obj/item/weapon/reagent_containers/proc/treat_necrosis(mob/living/carbon/human/patient, mob/living/user)
+	if(user.a_intent == I_HURT || !user.zone_sel)
+		return FALSE
+	var/datum/surgery_step/treat_necrosis/step = locate() in surgery_steps
+	if(!step.tool_quality(src, user) || !step.can_use(user, patient, user.zone_sel.selecting, src))
+		return FALSE
+	if(!can_operate(patient, user, src))
+		return FALSE
+	do_surgery(patient, user, src)
+	return TRUE
+
 /obj/item/weapon/reagent_containers/attack(mob/M as mob, mob/user as mob, def_zone)
 
 	if(attack_mob_instead_of_feed)
