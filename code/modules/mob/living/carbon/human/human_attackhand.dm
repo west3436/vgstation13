@@ -34,11 +34,9 @@
 		if(H.bite_action(src))
 			return //Head slot item overrode the bite
 
-	var/armor_modifier = 30
 	var/damage = rand(1, 5)*dam_check
 
 	if(M.organ_has_mutation(LIMB_HEAD, M_BEAK)) //Beaks = stronger bites
-		armor_modifier = 5
 		damage += 4*dam_check
 
 	var/attacktype = "bitten"
@@ -49,7 +47,7 @@
 
 	var/datum/organ/external/affecting = get_organ(ran_zone(M.zone_sel.selecting))
 
-	var/armorblock = run_armor_check(affecting, modifier = armor_modifier) //Bites are easy to stop, hence the modifier value
+	var/armorblock = run_armor_check(affecting)
 	damage = max(0, (damage/100)*(100-armorblock))
 	damage = run_armor_absorb(affecting, "melee", damage)
 

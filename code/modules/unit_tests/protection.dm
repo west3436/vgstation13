@@ -62,18 +62,25 @@
 	victim.ignite()
 	victim.handle_fire()
 
-// Every level of heat damage can be reached.
+// Every level of heat damage is reached above its temperature, and not yet at exactly that temperature.
 /datum/unit_test/protection/heat_damage_levels/start()
 	var/mob/living/carbon/human/human = EASY_ALLOCATE()
 	var/mob/living/carbon/monkey/monkey = EASY_ALLOCATE()
-	var/datum/species/monkey_species = all_species[monkey.greaterform]
-	TEST_ASSERT_EQUAL(human.get_body_temperature_damage(human.species.heat_level_1), HEAT_DAMAGE_LEVEL_1, "Damage to a human at heat level 1.")
-	TEST_ASSERT_EQUAL(human.get_body_temperature_damage(human.species.heat_level_2), HEAT_DAMAGE_LEVEL_2, "Damage to a human at heat level 2.")
-	TEST_ASSERT_EQUAL(human.get_body_temperature_damage(human.species.heat_level_3), HEAT_DAMAGE_LEVEL_3, "Damage to a human at heat level 3.")
-	TEST_ASSERT_EQUAL(human.get_body_temperature_damage(human.species.body_temperature), 0, "Damage to a human at their normal temperature.")
-	TEST_ASSERT_EQUAL(monkey.get_body_temperature_damage(monkey_species.heat_level_1), HEAT_DAMAGE_LEVEL_1, "Damage to a monkey at heat level 1.")
-	TEST_ASSERT_EQUAL(monkey.get_body_temperature_damage(monkey_species.heat_level_2), HEAT_DAMAGE_LEVEL_2, "Damage to a monkey at heat level 2.")
-	TEST_ASSERT_EQUAL(monkey.get_body_temperature_damage(monkey_species.heat_level_3), HEAT_DAMAGE_LEVEL_3, "Damage to a monkey at heat level 3.")
+	check_levels(human, human.species)
+	check_levels(monkey, all_species[monkey.greaterform])
+	// Being on fire heats a body to exactly 100 degrees, where these species have their third level
+	for(var/species_name in list("Diona", "Mushroom", "Slime"))
+		human.species = all_species[species_name]
+		TEST_ASSERT_EQUAL(human.get_body_temperature_damage(T0C + 100), HEAT_DAMAGE_LEVEL_2, "Heat damage to a burning [species_name].")
+
+// The proc has the same name on humans and monkeys, but not on a common parent.
+/datum/unit_test/protection/heat_damage_levels/proc/check_levels(mob/living/carbon/victim, datum/species/species)
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_1), 0, "Damage to [victim.type] at heat level 1.")
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_1 + 1), HEAT_DAMAGE_LEVEL_1, "Damage to [victim.type] above heat level 1.")
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_2), HEAT_DAMAGE_LEVEL_1, "Damage to [victim.type] at heat level 2.")
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_2 + 1), HEAT_DAMAGE_LEVEL_2, "Damage to [victim.type] above heat level 2.")
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_3), HEAT_DAMAGE_LEVEL_2, "Damage to [victim.type] at heat level 3.")
+	TEST_ASSERT_EQUAL(victim:get_body_temperature_damage(species.heat_level_3 + 1), HEAT_DAMAGE_LEVEL_3, "Damage to [victim.type] above heat level 3.")
 
 ///////////////////////////////////////////////
 // Armor
@@ -93,14 +100,15 @@
 	TEST_ASSERT_EQUAL(armored.knockdown, 5, "Knockdown from a bolt with 50% armor.")
 	TEST_ASSERT_EQUAL(armored.stuttering, 5, "Stutter from a bolt with 50% armor.")
 
-// Bites are easy to stop: armor counts 30 times against them.
+// Armor weakens a bite by its percentage, like other melee hits.
 /datum/unit_test/protection/bites/start()
 	// Without teeth, a bite always does 1 damage.
 	TEST_ASSERT_EQUAL(bite_damage(0), 1, "A toothless bite through no armor.")
-	TEST_ASSERT_EQUAL(bite_damage(1), 0.7, "A toothless bite through 1% armor.")
-	TEST_ASSERT_EQUAL(bite_damage(10), 0, "A toothless bite through 10% armor.")
+	TEST_ASSERT_EQUAL(bite_damage(50), 0.5, "A toothless bite through 50% armor.")
+	TEST_ASSERT_EQUAL(bite_damage(100), 0, "A toothless bite through 100% armor.")
 	TEST_ASSERT(bite_damage(0, TRUE) >= 1, "A bite did no damage to someone without armor.")
-	TEST_ASSERT_EQUAL(bite_damage(10, TRUE), 0, "A bite through 10% armor.")
+	TEST_ASSERT(bite_damage(50, TRUE) > 0, "A bite did no damage through 50% armor.")
+	TEST_ASSERT_EQUAL(bite_damage(100, TRUE), 0, "A bite through 100% armor.")
 
 /datum/unit_test/protection/bites/proc/bite_damage(melee_armor, teeth = FALSE)
 	var/mob/living/carbon/human/biter = EASY_ALLOCATE()

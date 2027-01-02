@@ -300,11 +300,11 @@
 		return COLD_DAMAGE_LEVEL_2
 	else if (temperature < species.cold_level_1)
 		return COLD_DAMAGE_LEVEL_1
-	else if (temperature >= species.heat_level_3)
+	else if (temperature > species.heat_level_3)
 		return HEAT_DAMAGE_LEVEL_3
-	else if (temperature >= species.heat_level_2)
+	else if (temperature > species.heat_level_2)
 		return HEAT_DAMAGE_LEVEL_2
-	else if (temperature >= species.heat_level_1)
+	else if (temperature > species.heat_level_1)
 		return HEAT_DAMAGE_LEVEL_1
 	else
 		return 0
