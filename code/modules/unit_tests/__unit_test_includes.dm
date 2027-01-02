@@ -146,6 +146,7 @@
 #include "vlevel_placement.dm"
 #include "walker_syndrome.dm"
 #include "weather_damage.dm"
+#include "whispers.dm"
 #include "wiki_manuals.dm"
 #include "winter_spell.dm"
 #include "xgm.dm"
