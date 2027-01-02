@@ -27,6 +27,30 @@
 	press(timer, list("tp" = "60"))
 	TEST_ASSERT(locker.locked, "Setting the time of a stopped timer unlocked the cell")
 
+// A windoor ignores open() and close() while it's still moving.
+/datum/unit_test/broken_buttons/brig_timer_quick_presses/start()
+	var/obj/machinery/door_timer/timer = allocate(/obj/machinery/door_timer)
+	var/obj/machinery/door/window/brigdoor/door = allocate(/obj/machinery/door/window/brigdoor)
+	timer.targets = list(door)
+	timer.stat = 0
+	timer.req_access = list()
+	timer.timeleft = 600
+	door.open()
+	sleep(2 * door.animation_delay)
+	press(timer, list("timing" = "1"))
+	sleep(2)
+	press(timer, list("timing" = "0"))
+	sleep(3 * door.animation_delay)
+	TEST_ASSERT(!door.density, "Stopping the timer while the door was closing left it shut")
+	press(timer, list("timing" = "1"))
+	sleep(2 * door.animation_delay)
+	press(timer, list("timing" = "0"))
+	sleep(2)
+	timer.timeleft = 600
+	press(timer, list("timing" = "1"))
+	sleep(3 * door.animation_delay)
+	TEST_ASSERT(timer.timing && door.density, "Restarting the timer while the door was opening left it open")
+
 /datum/unit_test/broken_buttons/gender_hair/start()
 	var/datum/preferences/prefs = allocate(/datum/preferences)
 	prefs.init_datums()

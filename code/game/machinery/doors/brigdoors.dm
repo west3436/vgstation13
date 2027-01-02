@@ -82,10 +82,8 @@
 		return 0
 
 	for(var/obj/machinery/door/window/brigdoor/door in targets)
-		if(door.density)
-			continue
 		spawn(0)
-			door.close()
+			move_door(door, TRUE)
 
 	for(var/obj/structure/closet/secure_closet/brig/C in targets)
 		if(C.broken)
@@ -102,10 +100,8 @@
 		return 0
 
 	for(var/obj/machinery/door/window/brigdoor/door in targets)
-		if(!door.density)
-			continue
 		spawn(0)
-			door.open()
+			move_door(door, FALSE)
 
 	for(var/obj/structure/closet/secure_closet/brig/C in targets)
 		if(C.broken)
@@ -120,6 +116,17 @@
 	update_icon()
 
 	return 1
+
+//A door that is still opening or closing ignores us, so wait for it to finish
+/obj/machinery/door_timer/proc/move_door(var/obj/machinery/door/window/brigdoor/door, var/shut)
+	while(!QDELETED(door) && door.operating == 1)
+		sleep(1)
+	if(QDELETED(door) || door.density == shut)
+		return
+	if(shut)
+		door.close()
+	else
+		door.open()
 
 /obj/machinery/door_timer/proc/timeset(var/seconds)
 	timeleft = seconds

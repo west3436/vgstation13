@@ -113,7 +113,7 @@
 						<a href='?src=\ref[src];screen=1'>Back</a>
 						<br><b>Medical Robots:</b>"}
 					var/bdat = null
-					for(var/obj/machinery/bot/medbot/M in machines)
+					for(var/obj/machinery/bot/medbot/M in bots_list)
 
 						if(M.get_virtual_z() != get_virtual_z())
 							continue	//only find medibots on the same vLevel as the computer
