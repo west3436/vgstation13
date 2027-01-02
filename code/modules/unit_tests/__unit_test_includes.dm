@@ -38,6 +38,7 @@
 #include "fairy_wings.dm"
 #include "fbp.dm"
 #include "fire.dm"
+#include "firelock_lights.dm"
 #include "floor_surface.dm"
 #include "foam_dispenser.dm"
 #include "forged_links.dm"
