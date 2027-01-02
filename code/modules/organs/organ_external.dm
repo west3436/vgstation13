@@ -165,6 +165,7 @@
 	new I(owner.loc)
 	droplimb(1, spawn_limb = 0, display_message = FALSE)
 
+//Returns TRUE if a limb looks different now, so the caller has to call UpdateDamageIcon() on the owner.
 /datum/organ/external/proc/take_damage(brute, burn, sharp, edge, used_weapon = null, list/forbidden_limbs = list(), var/no_damage_modifier, var/spread_damage = TRUE)
 	if(cosmetic_only)
 		return
@@ -248,6 +249,7 @@
 	if(used_weapon)
 		add_autopsy_data("[used_weapon]", brute + burn)
 
+	var/spread_changed_icon = FALSE
 	var/can_cut = (prob(brute * 2) || sharp) && is_organic()
 	//If the limbs can break, make sure we don't exceed the maximum damage a limb can take before breaking
 	if((brute_dam + burn_dam + brute + burn) < max_damage || !config.limbs_can_break)
@@ -300,7 +302,7 @@
 							possible_points -= forbidden_limbs
 						if(possible_points.len)
 							var/datum/organ/external/target = pick(possible_points)
-							target.take_damage(brute, burn, sharp, edge, used_weapon, forbidden_limbs + src, no_damage_modifier = no_damage_modifier)
+							spread_changed_icon = target.take_damage(brute, burn, sharp, edge, used_weapon, forbidden_limbs + src, no_damage_modifier = no_damage_modifier)
 				else
 					droplimb(1) //Non-organic limbs just drop off with no further complications
 			else
@@ -316,14 +318,14 @@
 					if(possible_points.len)
 						//And pass the pain around
 						var/datum/organ/external/target = pick(possible_points)
-						target.take_damage(brute, burn, sharp, edge, used_weapon, forbidden_limbs + src, no_damage_modifier = no_damage_modifier)
+						spread_changed_icon = target.take_damage(brute, burn, sharp, edge, used_weapon, forbidden_limbs + src, no_damage_modifier = no_damage_modifier)
 
 	//Sync the organ's damage with its wounds
 	src.update_damages()
 	owner.updatehealth()
 
 	var/result = update_icon()
-	return result
+	return result || spread_changed_icon
 
 /datum/organ/external/proc/heal_damage(brute, burn, internal = 0, robo_repair = 0)
 	if(cosmetic_only)
@@ -928,6 +930,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 				step(organ, randomdir)
 		if(!owner)
 			return organ
+		owner.UpdateDamageIcon(FALSE) //The wounds go with the limb
 		owner.update_body(1)
 		owner.handle_organs(1)
 
@@ -1768,7 +1771,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	return icon(baseicon, icon_state)
 
 /datum/organ/external/head/take_damage(brute, burn, sharp, edge, used_weapon = null, list/forbidden_limbs = list(), no_damage_modifier, spread_damage)
-	..(brute, burn, sharp, edge, used_weapon, forbidden_limbs, no_damage_modifier, spread_damage)
+	. = ..(brute, burn, sharp, edge, used_weapon, forbidden_limbs, no_damage_modifier, spread_damage)
 	if(!disfigured)
 		/*
 		if(brute_dam > 40)

@@ -22,6 +22,12 @@
 		else
 			icon_state = "alien[caste]_s"
 
+//Burning a corpse badly enough husks it
+/mob/living/carbon/alien/humanoid/adjustFireLoss(var/amount)
+	. = ..()
+	if(stat == DEAD && amount > 0)
+		update_icon_state()
+
 /mob/living/carbon/alien/humanoid/regenerate_icons()
 	..()
 	if (monkeyizing)

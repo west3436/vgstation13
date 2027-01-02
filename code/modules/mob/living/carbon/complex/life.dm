@@ -140,6 +140,7 @@
 			death()
 			blinded = 1
 			stat = DEAD
+			update_icons() //update_canmove() only does this if they weren't already lying down
 			silent = 0
 			return 1
 
