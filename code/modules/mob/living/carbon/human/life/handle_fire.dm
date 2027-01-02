@@ -22,15 +22,15 @@
 				continue
 
 			if( C.max_heat_protection_temperature >= bodytemperature)
-				if(!is_slot_hidden(C.body_parts_covered,FULL_HEAD))
+				if(C.body_parts_covered & HEAD)
 					head_exposure = 0
-				if(!is_slot_hidden(C.body_parts_covered,UPPER_TORSO))
+				if(C.body_parts_covered & UPPER_TORSO)
 					chest_exposure = 0
-				if(!is_slot_hidden(C.body_parts_covered,LOWER_TORSO))
+				if(C.body_parts_covered & LOWER_TORSO)
 					groin_exposure = 0
-				if(!is_slot_hidden(C.body_parts_covered,LEGS))
+				if(C.body_parts_covered & LEGS)
 					legs_exposure = 0
-				if(!is_slot_hidden(C.body_parts_covered,ARMS))
+				if(C.body_parts_covered & ARMS)
 					arms_exposure = 0
 
 		apply_damage(HEAD_FIRE_DAMAGE_MULTIPLIER*head_exposure, BURN, LIMB_HEAD, 0, 0, used_weapon = "Fire")

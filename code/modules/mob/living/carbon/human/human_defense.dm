@@ -655,15 +655,15 @@ emp_act
 		if(is_holding_item(C))
 			continue
 		if(C.max_heat_protection_temperature >= temperature)
-			if(!is_slot_hidden(C.body_parts_covered,FULL_HEAD))
+			if(C.body_parts_covered & HEAD)
 				head_exposure = 0
-			if(!is_slot_hidden(C.body_parts_covered,UPPER_TORSO))
+			if(C.body_parts_covered & UPPER_TORSO)
 				chest_exposure = 0
-			if(!is_slot_hidden(C.body_parts_covered,LOWER_TORSO))
+			if(C.body_parts_covered & LOWER_TORSO)
 				groin_exposure = 0
-			if(!is_slot_hidden(C.body_parts_covered,LEGS))
+			if(C.body_parts_covered & LEGS)
 				legs_exposure = 0
-			if(!is_slot_hidden(C.body_parts_covered,ARMS))
+			if(C.body_parts_covered & ARMS)
 				arms_exposure = 0
 
 	//minimize this for low-pressure enviroments
