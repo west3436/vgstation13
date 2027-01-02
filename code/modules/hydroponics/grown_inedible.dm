@@ -404,13 +404,10 @@
 
 /obj/item/weapon/grown/dandelion/wind_act(var/differential, var/list/connecting_turfs)
 	var/turf/T = get_turf(src)
-	var/turf/U = get_step(T,get_dir(T,pick(connecting_turfs)))
+	var/turf/U = T.get_downwind_turf(differential, connecting_turfs)
 	var/log_differential = log(abs(differential) * 3)
 	if (U)
-		if (differential > 0)
-			T.flying_pollen(U,log_differential,PS_DANDELIONS)
-		else
-			T.flying_pollen(U,-log_differential,PS_DANDELIONS)
+		T.flying_pollen(U,log_differential,PS_DANDELIONS)
 	sow_trays(U)
 	seeds_left--
 	if (seeds_left <= 0)

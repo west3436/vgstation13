@@ -600,6 +600,11 @@ its easier to just keep the beam vertical.
 /atom/proc/wind_act(var/differential, var/list/connecting_turfs)
 	return
 
+//The next turf something light is blown to by the wind wind_act() is given: towards an opening, or away from it if differential is negative.
+/turf/proc/get_downwind_turf(var/differential, var/list/connecting_turfs)
+	var/turf/opening = pick(connecting_turfs)
+	return get_step(src, differential > 0 ? get_dir(src, opening) : get_dir(opening, src))
+
 //Called on every object in a shuttle which rotates
 /atom/proc/map_element_rotate(var/angle)
 	change_dir(turn(src.dir, -angle))

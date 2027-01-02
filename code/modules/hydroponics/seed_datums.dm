@@ -739,13 +739,10 @@ var/global/list/gene_tag_masks = list()   // Gene obfuscation for delicious tria
 	if (!pollen || !istype(tray) || tray.harvest < pollen_at_level)
 		return
 	var/turf/T = get_turf(tray)
-	var/turf/U = get_step(T,get_dir(T,pick(connecting_turfs)))
+	var/turf/U = T.get_downwind_turf(differential, connecting_turfs)
 	var/log_differential = log(abs(differential) * 3)
 	if (U)
-		if (differential > 0)
-			T.flying_pollen(U,log_differential, pollen)
-		else
-			T.flying_pollen(U,-log_differential, pollen)
+		T.flying_pollen(U,log_differential, pollen)
 		T.adjust_particles(PVAR_SPAWNING, 0.5, pollen)
 	spawn(10)
 		for (var/obj/machinery/portable_atmospherics/hydroponics/other_tray in U)//TODO: have it work on grass
