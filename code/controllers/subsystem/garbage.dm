@@ -61,7 +61,7 @@ List of hard deletions:"}
 	..(msg)
 
 /datum/subsystem/garbage/fire(resumed = FALSE)
-	var/collectionTimeScope = world.timeofday - GC_COLLECTION_TIMEOUT
+	var/collectionTimeScope = world.time - GC_COLLECTION_TIMEOUT
 	if(narsie_cometh)
 		return //don't even fucking bother, its over.
 	while(queue.len)
@@ -132,7 +132,7 @@ List of hard deletions:"}
 	var/refID = "\ref[D]"
 	if(!isnull(queue[refID])) //This makes sure the new entry is at the end in the event D is using a recycled ref already in the queue.
 		removeTrash(refID)
-	queue[refID] = world.timeofday
+	queue[refID] = world.time
 #if UNIT_TESTS_ENABLED
 	// The create_and_destroy unit test charges each object to whatever queued it.
 	var/datum/unit_test/create_and_destroy/test = global.current_test
@@ -233,7 +233,7 @@ List of hard deletions:"}
 	ASSERT(istype(user))
 	var/refID = queue[i]
 	var/datum/D = locate(refID)
-	to_chat(user, "<a href='?_src_=vars;Vars=[refID]'>["[D]" || "(Blank name)"]</a> at [queue[refID]] ([(world.timeofday - queue[refID]) / 10] seconds ago)")
+	to_chat(user, "<a href='?_src_=vars;Vars=[refID]'>["[D]" || "(Blank name)"]</a> at [queue[refID]] ([(world.time - queue[refID]) / 10] seconds ago)")
 
 /client/proc/gc_dump_hdl()
 	set name = "(GC) Hard Del List"

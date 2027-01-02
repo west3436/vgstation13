@@ -156,7 +156,7 @@ For vending packs, see vending_packs.dm*/
 
 /obj/machinery/computer/supplycomp/proc/get_supply_shuttle_timer()
 	if(SSsupply_shuttle.moving)
-		var/timeleft = round((SSsupply_shuttle.eta_timeofday - world.timeofday) / 10,1)
+		var/timeleft = round((SSsupply_shuttle.eta_time - world.time) / 10,1)
 		if(timeleft < 0)
 			return "Late"
 		return "[add_zero(num2text((timeleft / 60) % 60),2)]:[add_zero(num2text(timeleft % 60), 2)]"
@@ -424,7 +424,7 @@ For vending packs, see vending_packs.dm*/
 				P.update_icon()
 				P.forceMove(src.loc)
 			SSsupply_shuttle.buy()
-			SSsupply_shuttle.eta_timeofday = (world.timeofday + SSsupply_shuttle.movetime) % 864000
+			SSsupply_shuttle.eta_time = world.time + SSsupply_shuttle.movetime
 			post_signal("supply")
 		return TRUE
 

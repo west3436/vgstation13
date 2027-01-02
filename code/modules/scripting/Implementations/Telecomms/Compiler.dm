@@ -124,9 +124,9 @@
 
 		var/obj/machinery/telecomms/server/S = data["server"]
 
-		if(S.last_signal + SIGNAL_COOLDOWN > world.timeofday && S.last_signal < MIDNIGHT_ROLLOVER)
+		if(S.last_signal + SIGNAL_COOLDOWN > world.time)
 			return
-		S.last_signal = world.timeofday
+		S.last_signal = world.time
 
 		var/datum/radio_frequency/connection = radio_controller.return_frequency(freq)
 

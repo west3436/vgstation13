@@ -22,7 +22,7 @@ var/global/datum/emergency_shuttle/emergency_shuttle
 	var/online = 0
 	var/direction = 0 //-1 = going back to centcom (recalled), 0 = on standby, 1 = going to the station, 2 = in transit to centcom (not recalled)
 
-	var/endtime			// timeofday that shuttle arrives
+	var/endtime			// world.time that the shuttle arrives
 	var/timelimit //important when the shuttle gets called for more than shuttlearrivetime
 		//timeleft = 360 //600
 	var/fake_recall = 0 //Used in rounds to prevent "ON NOES, IT MUST [INSERT ROUND] BECAUSE SHUTTLE CAN'T BE CALLED"

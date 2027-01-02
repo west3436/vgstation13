@@ -146,7 +146,7 @@
 	dat += {"Time Left: [timeleft / 60 % 60]:[add_zero(num2text(timeleft % 60), 2)] <br/>
 			<a href='?src=\ref[src];tp=-60'>-</a> <a href='?src=\ref[src];tp=-1'>-</a> <a href='?src=\ref[src];tp=1'>+</a> <A href='?src=\ref[src];tp=60'>+</a><br/>"}
 	for(var/obj/machinery/flasher/F in targets)
-		if(F.last_flash && (F.last_flash + 15 SECONDS) > world.timeofday)
+		if(F.last_flash && (F.last_flash + 15 SECONDS) > world.time)
 			dat += "<br/><A href='?src=\ref[src];fc=1'>Flash Charging</A>"
 		else
 			dat += "<br/><A href='?src=\ref[src];fc=1'>Activate Flash</A>"

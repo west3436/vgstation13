@@ -37,9 +37,9 @@ var/scheduledNews = null
 /proc/checkNews()
 	if(!scheduledNews)
 		var/delay = rand(eventTimeLower, eventTimeUpper) MINUTES
-		scheduledNews = world.timeofday + delay
+		scheduledNews = world.time + delay
 		message_admins("News cycle refreshed. Next post in [delay/600] minutes.")
-	else if(world.timeofday >scheduledNews)
+	else if(world.time >scheduledNews)
 		var/datum/trade_destination/affected_dest = prob(90) || !news_types.len ? pickweight(weighted_mundaneevent_locations) : null
 		var/datum/feed_message/news/newspost
 		var/type

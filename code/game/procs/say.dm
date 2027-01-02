@@ -4,8 +4,8 @@ var/global/lastDecTalkUse = 0
 /proc/dectalk(msg)
 	if(!msg)
 		return 0
-	if (world.timeofday > (lastDecTalkUse + (nextDecTalkDelay * 10)))
-		lastDecTalkUse = world.timeofday
+	if (world.time > (lastDecTalkUse + (nextDecTalkDelay * 10)))
+		lastDecTalkUse = world.time
 		msg = copytext(msg, 1, 2000)
 		var/res[] = world.Export("[config.tts_server]?tts=[url_encode(msg)]")
 		//var/res[] = world.Export("http://localhost:1203/?tts=[url_encode(msg)]") //change server

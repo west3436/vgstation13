@@ -26,7 +26,7 @@
 
 /obj/item/weapon/armblade/New()
 	..()
-	spin_last_used = world.timeofday //Always the latest on New() so that one can't just remake the armblade.
+	spin_last_used = world.time //Always the latest on New() so that one can't just remake the armblade.
 
 /obj/item/weapon/armblade/IsShield()
     return 1
@@ -37,16 +37,16 @@
 /obj/item/weapon/armblade/examine(mob/user, size, show_name)
 	..()
 	if(ischangeling(user) && is_holder_of(user, src))
-		if((spin_last_used + spin_cooldown) <= world.timeofday)
+		if((spin_last_used + spin_cooldown) <= world.time)
 			to_chat(user, "<span class='good'>The spin attack is ready to be used! Activate it in your hand to initiate it.</span>")
 		else
-			to_chat(user, "<span class='warning'>The spin attack is not available yet! It will be available in [((spin_last_used + spin_cooldown) - world.timeofday)/10] seconds.</span>")
+			to_chat(user, "<span class='warning'>The spin attack is not available yet! It will be available in [((spin_last_used + spin_cooldown) - world.time)/10] seconds.</span>")
 
 /obj/item/weapon/armblade/attack_self(mob/user)
 	..()
 	if(!ischangeling(user))
 		return
-	if((spin_last_used + spin_cooldown) <= world.timeofday)
+	if((spin_last_used + spin_cooldown) <= world.time)
 		if(user.incapacitated()) //Sanity
 			to_chat(user, "<span class='warning'>You cannot move your armblade around!</span>")
 			return
@@ -58,7 +58,7 @@
 			return
 		spin_attack(user)
 	else
-		to_chat(user, "<span class='warning'>Your arm is too exhausted to perform the spin attack! It will be available in [((spin_last_used + spin_cooldown) - world.timeofday)/10] seconds.</span>")
+		to_chat(user, "<span class='warning'>Your arm is too exhausted to perform the spin attack! It will be available in [((spin_last_used + spin_cooldown) - world.time)/10] seconds.</span>")
 
 /obj/item/weapon/armblade/proc/spin_attack(var/mob/user)
 	var/initial_direction = user.dir //Direction in which the changeling will move
@@ -91,7 +91,7 @@
 		delay_track--
 		sleep(1)
 	user.change_dir(initial_direction)
-	spin_last_used = world.timeofday
+	spin_last_used = world.time
 
 //Returns a value depending on the spin direction and where the user is currently facing.
 /obj/item/weapon/armblade/proc/spin_turn(var/facing, var/direction)

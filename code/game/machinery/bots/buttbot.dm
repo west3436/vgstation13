@@ -33,7 +33,7 @@ Here it is: Buttbot.
 		fart()
 
 /obj/machinery/bot/buttbot/proc/can_fart()
-	return (sincelastfart + 5 < world.timeofday)
+	return (sincelastfart + 5 < world.time)
 
 /obj/machinery/bot/buttbot/proc/speak(var/message)
 	if((!src.on) || (!message))
@@ -45,7 +45,7 @@ Here it is: Buttbot.
 /obj/machinery/bot/buttbot/proc/fart()
 	if(can_fart())
 		playsound(src, 'sound/misc/fart.ogg', 50, 1)
-		sincelastfart = world.timeofday
+		sincelastfart = world.time
 
 /obj/machinery/bot/buttbot/Hear(var/datum/speech/speech, var/rendered_speech="")
 	set waitfor = 0 //Buttbots speaking should be queued after the original speech completes

@@ -116,7 +116,7 @@
 	if(istype(T))
 		T.malf_release_control()
 
-	if((user.cooldown && user.cooldown < world.timeofday) || istype(H)) // 3 seconds
+	if((user.cooldown && user.cooldown < world.time) || istype(H)) // 3 seconds
 		user.sprint = initial
 
 	if(istype(H))
@@ -148,7 +148,7 @@
 				user.eyeobj.forceMove(destination = step, harderforce = FALSE)
 	user.last_movement=world.time
 
-	user.cooldown = world.timeofday + 5
+	user.cooldown = world.time + 5
 	if(user.acceleration && !istype(H))
 		user.sprint = min(user.sprint + 0.5, max_sprint)
 	else

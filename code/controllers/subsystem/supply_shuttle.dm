@@ -35,7 +35,7 @@ var/datum/subsystem/supply_shuttle/SSsupply_shuttle
 	var/at_station = 0
 	var/movetime = 2 MINUTES
 	var/moving = 0
-	var/eta_timeofday
+	var/eta_time
 	var/eta
 	var/datum/materials/materials_list
 	var/restriction = 1 //Who can approve orders? 0 = autoapprove; 1 = has access; 2 = has an ID (omits silicons); 3 = actions require PIN
@@ -72,7 +72,7 @@ var/datum/subsystem/supply_shuttle/SSsupply_shuttle
 
 /datum/subsystem/supply_shuttle/fire(resumed = FALSE)
 	if(moving == 1)
-		var/ticksleft = eta_timeofday - world.timeofday
+		var/ticksleft = eta_time - world.time
 
 		if(ticksleft > 0)
 			eta = round(ticksleft / 600, 1)

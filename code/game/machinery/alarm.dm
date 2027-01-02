@@ -1468,13 +1468,13 @@ FIRE ALARM
 
 	if(src.timing)
 		if(src.time > 0)
-			src.time = src.time - ((world.timeofday - last_process)/10)
+			src.time = src.time - ((world.time - last_process)/10)
 		else
 			src.alarm()
 			src.time = 0
 			src.timing = 0
 		src.updateDialog()
-	last_process = world.timeofday
+	last_process = world.time
 
 	if(locate(/obj/effect/fire) in loc)
 		alarm()
@@ -1535,7 +1535,7 @@ FIRE ALARM
 				alarm()
 		else if (href_list["time"])
 			timing = !timing
-			last_process = world.timeofday
+			last_process = world.time
 		else if (href_list["tp"])
 			var/tp = text2num(href_list["tp"])
 			time += tp

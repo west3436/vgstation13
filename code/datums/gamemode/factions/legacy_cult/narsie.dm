@@ -64,7 +64,7 @@ var/global/list/narsie_list = list()
 						emergency_shuttle.extremely_hihg_speed = TRUE
 						emergency_shuttle.incall()
 						emergency_shuttle.can_recall = 0
-						if(emergency_shuttle.endtime > world.timeofday + 600 && emergency_shuttle.location != 1 && !emergency_shuttle.departed)
+						if(emergency_shuttle.endtime > world.time + 600 && emergency_shuttle.location != 1 && !emergency_shuttle.departed)
 							emergency_shuttle.settimeleft(60)
 						spawn(5 SECONDS)
 							command_alert(/datum/command_alert/narsie_has_risen)

@@ -15,7 +15,7 @@
 	set waitfor = 0 //Should be queued after the original speech completes
 	if(!speech.speaker || (mobsonly && !isliving(speech.speaker)))
 		return
-	if(last_speak + speak_cooldown >= world.timeofday)
+	if(last_speak + speak_cooldown >= world.time)
 		return
 	for(var/index in number2rogansound)
 		if(speech.message == "[index]" || dd_hasprefix(speech.message, "[index] "))
@@ -27,7 +27,7 @@
 		say(S.transcript)
 	else if(S.emote)
 		src.visible_message("<b>\The [src]</b> [S.emote]") //simplified from emotes.dm which is only for mobs
-	last_speak = world.timeofday
+	last_speak = world.time
 
 var/global/list/number2rogansound = list() //populated by /proc/make_datum_references_lists()
 

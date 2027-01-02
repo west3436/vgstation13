@@ -97,7 +97,7 @@
 	// Doing it here would cost minutes, since every del() searches the world.
 	var/list/queued_while_waiting = SSgarbage.queue
 	SSgarbage.queue = saved_queue
-	var/expired = world.timeofday - HARDDEL_GC_DELAY
+	var/expired = world.time - HARDDEL_GC_DELAY
 	for(var/ref in survivors)
 		saved_queue[ref] = expired
 	for(var/ref in queued_while_waiting)

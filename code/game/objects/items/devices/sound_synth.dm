@@ -74,9 +74,9 @@
 	volume = text2num(assblast["volume"])
 
 /obj/item/device/soundsynth/proc/play()
-	if(spam_flag + 2 SECONDS < world.timeofday)
+	if(spam_flag + 2 SECONDS < world.time)
 		playsound(src, selected_sound, volume, shiftpitch)
-		spam_flag = world.timeofday
+		spam_flag = world.time
 
 /obj/item/device/soundsynth/attack_self(mob/user as mob)
 	play()

@@ -436,10 +436,10 @@ log transactions
 							to_chat(usr, "[bicon(src)]<span class='warning'>You don't have enough funds to do that!</span>")
 			if("balance_statement")
 				if(CAN_INTERACT_WITH_ACCOUNT)
-					if(world.timeofday < lastprint + PRINT_DELAY)
+					if(world.time < lastprint + PRINT_DELAY)
 						to_chat(usr, "<span class='notice'>The [src.name] flashes an error on its display.</span>")
 						return
-					lastprint = world.timeofday
+					lastprint = world.time
 					var/obj/item/weapon/paper/R = new(src.loc)
 					R.name = "Account balance: [authenticated_account.owner_name]"
 					R.info = {"<b>NT Automated Teller Account Statement</b><br><br>
@@ -460,12 +460,12 @@ log transactions
 					playsound(loc, pick('sound/items/polaroid1.ogg', 'sound/items/polaroid2.ogg'), 50, 1)
 			if("create_debit_card")
 				if(CAN_INTERACT_WITH_ACCOUNT)
-					if(world.timeofday < lastprint + PRINT_DELAY)
+					if(world.time < lastprint + PRINT_DELAY)
 						to_chat(usr, "<span class='notice'>The [src.name] flashes an error on its display.</span>")
 						return
 					var/desired_authorized_name = copytext(sanitize(input(usr, "Enter authorized name", "Set Authorized Name", authenticated_account.owner_name) as text),1,MAX_NAME_LEN)
 					if(authenticated_account.charge(DEBIT_CARD_COST, null, "New debit card", machine_id, null, "Terminal"))
-						lastprint = world.timeofday
+						lastprint = world.time
 						var/obj/item/weapon/card/debit/debit_card = new(src.loc, authenticated_account.account_number, desired_authorized_name)
 						debit_card.name = authenticated_account.owner_name + "'s " + debit_card.name
 						playsound(loc, pick('sound/items/polaroid1.ogg', 'sound/items/polaroid2.ogg'), 50, 1)

@@ -161,21 +161,21 @@ Feel free to do whatever with this if you think it lacks.
 	if(busy)
 		to_chat(usr, "\The [src] is busy, try again later.")
 		return
-	if(last_print + 300 < world.timeofday)
+	if(last_print + 300 < world.time)
 		src.visible_message("<span class='notice'>\The [src] begins to hum lightly.</span>")
 		busy = 1
 		sleep(build_time)
 		src.visible_message("<span class='notice'>\The [src] rattles and shakes, spitting out a new PDA.</span>")
 		busy = 0
 		new /obj/item/device/pda(get_turf(src))
-		last_print = world.timeofday
+		last_print = world.time
 	else
 		to_chat(usr, "\The [src] is not ready to print again.")
 
 /obj/machinery/pdapainter/npc_tamper_act(mob/living/L)
-	if(last_print + 300 < world.timeofday)
+	if(last_print + 300 < world.time)
 		var/obj/item/device/pda/P = new /obj/item/device/pda(get_turf(src))
-		last_print = world.timeofday
+		last_print = world.time
 
 		//Paint the PDA into a random color
 		var/new_color = pick(colorlist)

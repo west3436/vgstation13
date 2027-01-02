@@ -250,7 +250,7 @@
 		var/play_alert = 0
 		var/audio_offset = 0
 		var/current_zlevel = L.z
-		if((world.timeofday - lastwarning) / 10 >= WARNING_DELAY)
+		if((world.time - lastwarning) / 10 >= WARNING_DELAY)
 			var/warning=""
 			var/offset = 0
 
@@ -277,12 +277,12 @@
 			Broadcast_Message(speech, level = list(current_zlevel), virtual_z = list(L.get_virtual_z()))
 			qdel(speech)
 
-			lastwarning = world.timeofday - offset
+			lastwarning = world.time - offset
 
-		if(play_alert && (world.timeofday - lastaudiowarning) / 10 >= AUDIO_WARNING_DELAY)
+		if(play_alert && (world.time - lastaudiowarning) / 10 >= AUDIO_WARNING_DELAY)
 			for(var/sf in audio_sounds)
 				play_vox_sound(sf,current_zlevel,null,only_vlevel=L.get_virtual_z())
-			lastaudiowarning = world.timeofday - audio_offset
+			lastaudiowarning = world.time - audio_offset
 
 		if(damage > explosion_point)
 			for(var/mob/living/mob in living_mob_list)

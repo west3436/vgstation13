@@ -225,7 +225,7 @@ var/global/list/alcatraz_stuff = list(
 
 /obj/item/clothing/head/helmet/donutgiver/Hear(var/datum/speech/speech, var/rendered_speech="")
 	set waitfor = FALSE // speak AFTER the user
-	if(world.timeofday < last_donut+300)
+	if(world.time < last_donut+300)
 		return
 	if(!ishuman(speech.speaker))
 		return
@@ -252,7 +252,7 @@ var/global/list/alcatraz_stuff = list(
 		if(dispense_path)
 			var/obj/item/I = new dispense_path(get_turf(src))
 			H.put_in_hands(I)
-			last_donut = world.timeofday
+			last_donut = world.time
 
 //Security Skirt spritework is coutesy of TG, CC BY-SA 3.0 license
 /obj/item/clothing/under/securityskirt/elite
@@ -459,7 +459,7 @@ var/global/list/alcatraz_stuff = list(
 	if(!istype(user) || !genecheck(user))
 		return
 
-	if(scream_last_used + VAMP_SCREAM_CD > world.timeofday)
+	if(scream_last_used + VAMP_SCREAM_CD > world.time)
 		var/list/reject_phrases = list("Bah. You can't be serious.",
 										"Again? You work me harder than I beat my slaves.",
 										"Enough. I must recover, first.",
@@ -476,7 +476,7 @@ var/global/list/alcatraz_stuff = list(
 
 	playsound(user, 'sound/effects/creepyshriek.ogg', 100, 1)
 
-	scream_last_used = world.timeofday
+	scream_last_used = world.time
 
 /obj/item/device/vampirehead/attack(mob/living/M as mob, mob/user as mob)
 	if(!user || !M) //sanity
@@ -485,7 +485,7 @@ var/global/list/alcatraz_stuff = list(
 	if(!genecheck(user))
 		return
 
-	if(flash_last_used + VAMP_FLASH_CD > world.timeofday)
+	if(flash_last_used + VAMP_FLASH_CD > world.time)
 		var/list/reject_phrases = list("Bah. You can't be serious.",
 										"Again? You work me harder than I beat my slaves.",
 										"Enough. I must recover, first.",
@@ -510,7 +510,7 @@ var/global/list/alcatraz_stuff = list(
 	Subject.Knockdown(Subject.eyecheck() * 5 * -1 +10)
 
 	visible_message("<span class='danger'>The eyes of [user]'s [name] emit a blinding flash toward [M]!</span>")
-	flash_last_used = world.timeofday
+	flash_last_used = world.time
 
 /obj/item/device/vampirehead/afterattack(atom/A, mob/user)
 	..()

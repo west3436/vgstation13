@@ -116,7 +116,7 @@
 		upgrading = 0
 		upgrade_finished = -1
 		return
-	if(world.timeofday >= upgrade_finished && upgrade_finished != -1)
+	if(world.time >= upgrade_finished && upgrade_finished != -1)
 		if(istype(upgrading, /obj/item/weapon/cell))
 			var/obj/item/weapon/cell/Rcell = R.get_cell()
 			if (Rcell)
@@ -188,7 +188,7 @@
 			upgrading = 0
 			return
 		if(alert(user, "You have chosen [upgrading], is this correct?", , "Yes", "No") == "Yes")
-			upgrade_finished = world.timeofday + (600/manipulator_coeff)
+			upgrade_finished = world.time + (600/manipulator_coeff)
 			to_chat(user, "The upgrade should complete in approximately [60/manipulator_coeff] seconds, you will be unable to exit \the [src] during this unless you cancel the process.")
 			spawn() do_after(user,src,600/manipulator_coeff,needhand = FALSE)
 			return

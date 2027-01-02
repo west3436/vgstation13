@@ -76,7 +76,7 @@ var/prison_shuttle_timeleft = 0
 		temp += "Shuttle sent.<BR><BR><A href='?src=\ref[src];mainmenu=1'>OK</A>"
 		updateUsrDialog()
 		prison_shuttle_moving_to_prison = 1
-		prison_shuttle_time = world.timeofday + PRISON_MOVETIME
+		prison_shuttle_time = world.time + PRISON_MOVETIME
 		spawn(0)
 			prison_process()
 
@@ -91,7 +91,7 @@ var/prison_shuttle_timeleft = 0
 		temp += "Shuttle sent.<BR><BR><A href='?src=\ref[src];mainmenu=1'>OK</A>"
 		updateUsrDialog()
 		prison_shuttle_moving_to_station = 1
-		prison_shuttle_time = world.timeofday + PRISON_MOVETIME
+		prison_shuttle_time = world.time + PRISON_MOVETIME
 		spawn(0)
 			prison_process()
 
@@ -118,7 +118,7 @@ var/prison_shuttle_timeleft = 0
 		prison_shuttle_at_station = prison_shuttle_at_station
 
 		if (!prison_shuttle_moving_to_prison || !prison_shuttle_moving_to_station)
-			prison_shuttle_time = world.timeofday + PRISON_MOVETIME
+			prison_shuttle_time = world.time + PRISON_MOVETIME
 		spawn(0)
 			prison_process()
 		prison_break = TRUE
@@ -138,12 +138,8 @@ var/prison_shuttle_timeleft = 0
 
 
 /obj/machinery/computer/prison_shuttle/proc/prison_process()
-	while(prison_shuttle_time - world.timeofday > 0)
-		var/ticksleft = prison_shuttle_time - world.timeofday
-
-		if(ticksleft > 1e5)
-			prison_shuttle_time = world.timeofday + 10	// midnight rollover
-
+	while(prison_shuttle_time - world.time > 0)
+		var/ticksleft = prison_shuttle_time - world.time
 		prison_shuttle_timeleft = (ticksleft / 10)
 		sleep(5)
 	prison_shuttle_moving_to_station = FALSE

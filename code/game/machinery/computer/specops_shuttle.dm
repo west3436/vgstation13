@@ -32,11 +32,8 @@ var/specops_shuttle_timeleft = 0
 		AliceAnnounce(announcer, message)
 
 
-	while(specops_shuttle_time - world.timeofday > 0)
-		var/ticksleft = specops_shuttle_time - world.timeofday
-
-		if(ticksleft > 1e5)
-			specops_shuttle_time = world.timeofday + 10	// midnight rollover
+	while(specops_shuttle_time - world.time > 0)
+		var/ticksleft = specops_shuttle_time - world.time
 		specops_shuttle_timeleft = (ticksleft / 10)
 
 		//All this does is announce the time before launch.
@@ -111,11 +108,8 @@ var/specops_shuttle_timeleft = 0
 //		message = "ARMORED SQUAD TAKE YOUR POSITION ON GRAVITY LAUNCH PAD"
 //		announcer.autosay(message, "A.L.I.C.E.", "A.L.I.C.E.")
 
-	while(specops_shuttle_time - world.timeofday > 0)
-		var/ticksleft = specops_shuttle_time - world.timeofday
-
-		if(ticksleft > 1e5)
-			specops_shuttle_time = world.timeofday + 10	// midnight rollover
+	while(specops_shuttle_time - world.time > 0)
+		var/ticksleft = specops_shuttle_time - world.time
 		specops_shuttle_timeleft = (ticksleft / 10)
 
 		//All this does is announce the time before launch.
@@ -244,7 +238,7 @@ var/specops_shuttle_timeleft = 0
 	if(specops_shuttle_moving_to_station || specops_shuttle_moving_to_centcom)
 		return 0
 	for(var/obj/machinery/computer/specops_shuttle/S in machines)
-		if(world.timeofday <= S.specops_shuttle_timereset)
+		if(world.time <= S.specops_shuttle_timereset)
 			return 0
 	return 1
 
@@ -290,10 +284,10 @@ var/specops_shuttle_timeleft = 0
 
 		if (!specops_can_move())
 			to_chat(usr, "<span class='notice'>Central Command will not allow the Special Operations shuttle to return yet.</span>")
-			if(world.timeofday <= specops_shuttle_timereset)
-				if (((world.timeofday - specops_shuttle_timereset)/10) > 60)
-					to_chat(usr, "<span class='notice'>[-((world.timeofday - specops_shuttle_timereset)/10)/60] minutes remain!</span>")
-				to_chat(usr, "<span class='notice'>[-(world.timeofday - specops_shuttle_timereset)/10] seconds remain!</span>")
+			if(world.time <= specops_shuttle_timereset)
+				if (((world.time - specops_shuttle_timereset)/10) > 60)
+					to_chat(usr, "<span class='notice'>[-((world.time - specops_shuttle_timereset)/10)/60] minutes remain!</span>")
+				to_chat(usr, "<span class='notice'>[-(world.time - specops_shuttle_timereset)/10] seconds remain!</span>")
 			return
 
 		to_chat(usr, "<span class='notice'>The Special Operations shuttle will arrive at Central Command in [(SPECOPS_MOVETIME/10)] seconds.</span>")
@@ -302,7 +296,7 @@ var/specops_shuttle_timeleft = 0
 		updateUsrDialog()
 
 		specops_shuttle_moving_to_centcom = 1
-		specops_shuttle_time = world.timeofday + SPECOPS_MOVETIME
+		specops_shuttle_time = world.time + SPECOPS_MOVETIME
 		spawn(0)
 			specops_return()
 
@@ -324,7 +318,7 @@ var/specops_shuttle_timeleft = 0
 			special_ops.readyalert()//Trigger alarm for the spec ops area.
 		specops_shuttle_moving_to_station = 1
 
-		specops_shuttle_time = world.timeofday + SPECOPS_MOVETIME
+		specops_shuttle_time = world.time + SPECOPS_MOVETIME
 		spawn(0)
 			specops_process()
 

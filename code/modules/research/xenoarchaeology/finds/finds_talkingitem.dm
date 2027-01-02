@@ -14,7 +14,7 @@
 	if(!speaking_to_players)
 		processing_objects.Remove(src)
 		return
-	if(prob(10) && world.timeofday >= lastsaid && heard_words.len >= 1)
+	if(prob(10) && world.time >= lastsaid && heard_words.len >= 1)
 		SaySomething()
 
 /obj/item/weapon/proc/catchMessage(var/msg, var/mob/source)
@@ -108,4 +108,4 @@
 
 	for(var/mob/M in listening)
 		to_chat(M, "<b>[src]</b> reverberates, <span class='warning'>\"[msg]\"</span>")
-	lastsaid = world.timeofday + rand(300,800)
+	lastsaid = world.time + rand(300,800)

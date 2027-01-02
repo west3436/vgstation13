@@ -234,7 +234,7 @@ var/global/list/status_displays = list() //This list contains both normal status
 
 /obj/machinery/status_display/proc/get_supply_shuttle_timer()
 	if(SSsupply_shuttle.moving)
-		var/timeleft = round((SSsupply_shuttle.eta_timeofday - world.timeofday) / 10,1)
+		var/timeleft = round((SSsupply_shuttle.eta_time - world.time) / 10,1)
 		if(timeleft < 0)
 			return "Late"
 		return "[add_zero(num2text((timeleft / 60) % 60),2)]:[add_zero(num2text(timeleft % 60), 2)]"

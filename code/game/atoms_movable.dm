@@ -252,8 +252,8 @@
 	set_inertia(last_move)
 
 	last_moved = world.time
-	src.move_speed = world.timeofday - src.l_move_time
-	src.l_move_time = world.timeofday
+	src.move_speed = world.time - src.l_move_time
+	src.l_move_time = world.time
 	INVOKE_EVENT(src, /event/moved, "mover" = src)
 	INVOKE_EVENT(src, /event/after_move)
 

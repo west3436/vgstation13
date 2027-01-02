@@ -33,11 +33,8 @@ var/syndicate_elite_shuttle_timeleft = 0
 		message = "ARMORED SQUAD TAKE YOUR POSITION ON GRAVITY LAUNCH PAD"
 		announcer.say(message)
 
-	while(syndicate_elite_shuttle_time - world.timeofday > 0)
-		var/ticksleft = syndicate_elite_shuttle_time - world.timeofday
-
-		if(ticksleft > 1e5)
-			syndicate_elite_shuttle_time = world.timeofday	// midnight rollover
+	while(syndicate_elite_shuttle_time - world.time > 0)
+		var/ticksleft = syndicate_elite_shuttle_time - world.time
 		syndicate_elite_shuttle_timeleft = (ticksleft / 10)
 
 		//All this does is announce the time before launch.
@@ -244,7 +241,7 @@ var/syndicate_elite_shuttle_timeleft = 0
 			elite_squad.readyalert()//Trigger alarm for the spec ops area.
 		syndicate_elite_shuttle_moving_to_station = 1
 
-		syndicate_elite_shuttle_time = world.timeofday + SYNDICATE_ELITE_MOVETIME
+		syndicate_elite_shuttle_time = world.time + SYNDICATE_ELITE_MOVETIME
 		spawn(0)
 			syndicate_elite_process()
 

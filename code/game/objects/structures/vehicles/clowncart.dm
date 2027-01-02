@@ -75,7 +75,7 @@
 
 /obj/structure/bed/chair/vehicle/clowncart/attackby(obj/item/W, mob/user)
 	if (istype(W, /obj/item/weapon/bikehorn))
-		if(honk + 20 > world.timeofday)
+		if(honk + 20 > world.time)
 			return
 		add_fingerprint(user)
 		user.visible_message("<span class='notice'>[user] honks at [src].</span>", \
@@ -98,7 +98,7 @@
 				activated = 1
 				src.visible_message("<span class='notice'>[nick] honks back happily.</span>")
 				playsound(src, 'sound/items/bikehorn.ogg', 50, 1)
-		honk = world.timeofday
+		honk = world.time
 	else if(istype(W, /obj/item/weapon/reagent_containers))
 		if(feed(W,user))
 			visible_message("<span class='notice'>[user] puts [W] into [src].</span>")
