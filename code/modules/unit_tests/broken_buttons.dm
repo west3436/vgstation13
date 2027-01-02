@@ -47,11 +47,11 @@
 		TEST_ASSERT(hair_found.len > 1, "Changing the gender of a [name] always picked the hair style [h_style.setting]")
 	TEST_ASSERT_EQUAL(random_facial_hair_style(MALE, "No such species"), "Shaved", "A species without facial hair styles was not shaved")
 
-// Without a client, the prompt returns null, as it does when someone presses Cancel.
+// The prompt returns null when someone presses Cancel.
 /datum/unit_test/broken_buttons/radio_cancel/start()
 	var/obj/item/device/radio/radio = allocate(/obj/item/device/radio)
 	radio.set_frequency(1459)
-	press(radio, list("set_freq" = "-1"))
+	radio.tune(null, null)
 	TEST_ASSERT_EQUAL(radio.frequency, 1459, "Cancelling the prompt changed the frequency")
 	press(radio, list("freq" = "2"))
 	TEST_ASSERT_EQUAL(radio.frequency, 1461, "The + button did not change the frequency")

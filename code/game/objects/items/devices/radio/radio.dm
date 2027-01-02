@@ -172,17 +172,12 @@
 	else if("set_freq" in href_list)
 		var/new_frequency
 		new_frequency = input(usr, "Set a new frequency (1200-1600 kHz).", src, frequency) as null|num
-		if(!isnull(new_frequency))
-			new_frequency = sanitize_frequency(new_frequency, maxf)
-			if(!INVOKE_EVENT(src, /event/radio_new_frequency, "user" = usr, "new_frequency" = new_frequency))
-				set_frequency(new_frequency)
+		tune(usr, new_frequency)
 
 	else if (href_list["freq"])
 		var/new_frequency
 		new_frequency = (frequency + text2num(href_list["freq"]))
-		new_frequency = sanitize_frequency(new_frequency, maxf)
-		if(!INVOKE_EVENT(src, /event/radio_new_frequency, "user" = usr, "new_frequency" = new_frequency))
-			set_frequency(new_frequency)
+		tune(usr, new_frequency)
 
 	else if (href_list["talk"])
 		broadcasting = text2num(href_list["talk"])
@@ -206,6 +201,14 @@
 		else
 			updateDialog()
 	add_fingerprint(usr)
+
+//new_frequency is null if the prompt for it was cancelled
+/obj/item/device/radio/proc/tune(var/mob/user, var/new_frequency)
+	if(isnull(new_frequency))
+		return
+	new_frequency = sanitize_frequency(new_frequency, maxf)
+	if(!INVOKE_EVENT(src, /event/radio_new_frequency, "user" = user, "new_frequency" = new_frequency))
+		set_frequency(new_frequency)
 
 /obj/item/device/radio/proc/isWireCut(var/index)
 	return wires.IsIndexCut(index)
