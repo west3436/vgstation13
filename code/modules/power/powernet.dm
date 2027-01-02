@@ -249,6 +249,7 @@ var/global/powernets_broke = 0
 		C.rebuild_from()
 
 // remove the old powernet and replace it with a new one throughout the network.
+// PN must be new: the search stops at any cable that is already on it.
 /proc/propagate_network(var/obj/O, var/datum/powernet/PN)
 	//world.log << "propagating new network"
 	var/list/worklist = list()

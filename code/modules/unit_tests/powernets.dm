@@ -83,3 +83,13 @@
 	check_net(knot.get_powernet(), branch, machines, connections, "after the branch was cut off")
 	TEST_ASSERT_EQUAL(corner.avail(), 1000, "The loop lost its power when the cable was cut.")
 	TEST_ASSERT_EQUAL(knot.avail(), 1000, "The branch lost its power when the cable was cut.")
+
+	// Smooth a knot into a cable that passes the turf's centre, as laying cable on it does. The cable going up from that
+	// centre and everything past it must leave the powernet they are still on for one of their own.
+	var/obj/structure/cable/smoothed = branch[7]
+	var/obj/structure/cable/split_off = branch[8]
+	smoothed.d1 = NORTH
+	smoothed.denode()
+	check_net(smoothed.powernet, branch.Copy(1, 8), machines.Copy(1, 3), connections, "after one of its knots was smoothed")
+	check_net(split_off.powernet, branch.Copy(8), machines.Copy(3), list(), "after it was split off by smoothing a knot")
+	TEST_ASSERT_EQUAL(smoothed.avail(), 1000, "The branch lost its power when one of its knots was smoothed.")
