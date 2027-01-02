@@ -45,7 +45,7 @@
 <BR><A href='?src=\ref[src];screen=[MEDDATA_LIST_RECORDS]'>List Records</A>
 <BR>
 <BR><A href='?src=\ref[src];screen=[MEDDATA_PATHOGEN_DATABASE]'>Pathogen Database</A>
-<BR><A href='?src=\ref[src];screen=[MEDDATA_MEDBOT_TRACKING]>Medbot Tracking</A>
+<BR><A href='?src=\ref[src];screen=[MEDDATA_MEDBOT_TRACKING]'>Medbot Tracking</A>
 <BR>
 <BR><A href='?src=\ref[src];screen=[MEDDATA_RECORDS_MAINT]'>Record Maintenance</A>
 <BR><A href='?src=\ref[src];logout=1'>{Log Out}</A><BR>
@@ -413,6 +413,8 @@
 							active1.fields["p_stat"] = "*Deceased*"
 						if("ssd")
 							active1.fields["p_stat"] = "*SSD*"
+						if("unconscious")
+							active1.fields["p_stat"] = "*Unconscious*"
 						if("active")
 							active1.fields["p_stat"] = "Active"
 						if("unfit")

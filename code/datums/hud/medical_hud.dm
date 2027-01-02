@@ -121,6 +121,8 @@
 					holder.icon_state = "hudactive"
 				if("Disabled")
 					holder.icon_state = "huddisabled"
+				if("*Unconscious*")
+					holder.icon_state = "hudblank" // It has no icon
 			C.images += holder
 
 		holder = patient.hud_list[MENTRECORD_HUD]
