@@ -135,3 +135,71 @@
 	ed209.target = perp
 	exhaust_searches(ed209)
 	TEST_ASSERT_EQUAL(ed209.target, perp, "An ED-209 dropped a target that it can still shoot at.")
+	ed209.target = dirty
+	exhaust_searches(ed209)
+	TEST_ASSERT_NULL(ed209.target, "An ED-209 did not give up on a tile it can't reach.")
+
+// The wait after a failed search is for that target only.
+/datum/unit_test/bots/new_target_searched_at_once/start()
+	var/obj/machinery/bot/secbot/unit_test/bot = allocate(/obj/machinery/bot/secbot/unit_test, get_test_centre())
+	box_in(bot)
+	bot.target = allocate(/mob/living/carbon/human, get_test_turf(0, 0))
+	exhaust_searches(bot)
+	TEST_ASSERT_NULL(bot.target, "A securitron did not give up on someone it can't reach.")
+	bot.searches = 0
+	bot.target = allocate(/mob/living/carbon/human, get_test_turf(0, 0))
+	bot.process_path()
+	TEST_ASSERT_EQUAL(bot.searches, 1, "A bot that gave up on a target waits before it goes for the next one.")
+
+	bot.target = null
+	bot.find_target()
+	bot.target = allocate(/mob/living/carbon/human, get_test_turf(0, 0))
+	bot.process_path()
+	TEST_ASSERT_EQUAL(bot.searches, 2, "A bot that lost a target it can't reach waits before it goes for the next one.")
+
+/datum/unit_test/bots/cleanbot_keeps_tile_while_cleaning/start()
+	var/turf/tile = get_test_centre()
+	var/obj/machinery/bot/cleanbot/bot = allocate(/obj/machinery/bot/cleanbot, tile)
+	allocate(/obj/effect/decal/cleanable/ash, get_step(tile, EAST))
+	bot.claim_tile(tile)
+	bot.cleaning = 1
+	bot.process_bot()
+	TEST_ASSERT_EQUAL(tile.targetted_by, bot, "A cleanbot let go of the tile that it is still cleaning.")
+	TEST_ASSERT_NULL(bot.target, "A cleanbot went for another tile while it was still cleaning one.")
+
+/datum/unit_test/bots/farmbot_skips_unreachable_tray/start()
+	var/obj/machinery/bot/farmbot/bot = allocate(/obj/machinery/bot/farmbot, get_test_centre())
+	box_in(bot)
+	bot.setting_refill = FALSE
+	bot.setting_water = FALSE
+	bot.setting_fertilize = FALSE
+	var/obj/machinery/portable_atmospherics/hydroponics/tray = allocate(/obj/machinery/portable_atmospherics/hydroponics, get_test_turf(2, 2))
+	tray.add_weedlevel(WEEDLEVEL_MAX)
+	bot.target_selection()
+	TEST_ASSERT_EQUAL(bot.target, tray, "A farmbot did not go for a tray full of weeds.")
+	exhaust_searches(bot)
+	bot.target_selection()
+	TEST_ASSERT_NULL(bot.target, "A farmbot went straight back to a tray it can't reach.")
+	tray.forceMove(get_step(bot, EAST))
+	bot.target_selection()
+	TEST_ASSERT_EQUAL(bot.target, tray, "A farmbot ignores a tray that is next to it.")
+
+	bot.target = null
+	qdel(tray)
+	bot.decay_oldtargets()
+	TEST_ASSERT_EQUAL(length(bot.old_targets), 0, "A bot remembers a target that was deleted.")
+
+/datum/unit_test/bots/bloodbot_skips_unreachable_target/start()
+	var/obj/machinery/bot/bloodbot/bot = allocate(/obj/machinery/bot/bloodbot, get_test_centre())
+	box_in(bot)
+	bot.emagged = 1
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human, get_test_turf(2, 2))
+	bot.target_selection()
+	TEST_ASSERT_EQUAL(bot.target, victim, "An emagged bloodbot did not go for someone with blood.")
+	exhaust_searches(bot)
+	bot.target_selection()
+	TEST_ASSERT_NULL(bot.target, "An emagged bloodbot went straight back to someone it can't reach.")
+	for(var/i in 1 to 20)
+		bot.decay_oldtargets()
+	bot.target_selection()
+	TEST_ASSERT_EQUAL(bot.target, victim, "An emagged bloodbot never went back to someone it gave up on.")
