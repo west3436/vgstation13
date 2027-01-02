@@ -603,7 +603,7 @@ var/global/list/alert_overlays_global = list()
 				changed = 1 // update_icon()
 
 		tile_info = getCardinalAirInfo(src,src.loc,list("temperature","pressure"))
-		var/old_alerts = dir_alerts
+		var/list/old_alerts = dir_alerts.Copy()
 		for(var/index = 1; index <= 4; index++)
 			var/list/tileinfo=tile_info[index]
 			if(tileinfo==null)
@@ -622,7 +622,7 @@ var/global/list/alert_overlays_global = list()
 
 			dir_alerts[index]=alerts
 
-		if(dir_alerts != old_alerts)
+		if(!(dir_alerts ~= old_alerts))
 			changed = 1
 		if(changed)
 			update_icon()
