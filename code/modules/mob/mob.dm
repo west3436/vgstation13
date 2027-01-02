@@ -84,9 +84,14 @@
 
 	if (ticker && ticker.mode)
 		ticker.mode.mob_destroyed(src)
-	QDEL_NULL(last_thrown_by)
-	QDEL_NULL(last_bumped_by)
-	QDEL_NULL(lastassailant)
+	med_hud_users -= src
+	sec_hud_users -= src
+	diagnostic_hud_users -= src
+	wage_hud_users -= src
+	//Never delete a weakref: everything that points to that mob shares it
+	last_thrown_by = null
+	last_bumped_by = null
+	lastassailant = null
 	..()
 
 /mob/projectile_check()
