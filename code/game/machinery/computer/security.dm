@@ -611,6 +611,7 @@ What a mess.*/
 				G.fields["m_stat"] = "Stable"
 				G.fields["species"] = "Human"
 				data_core.general += G
+				data_core.manifest_changed()
 				active1 = G
 				active2 = null
 
@@ -625,6 +626,7 @@ What a mess.*/
 							if ((!( t1 ) || !length(trim(t1)) || !( authenticated ) || usr.stat || usr.restrained() || (!in_range(src, usr) && (!istype(usr, /mob/living/silicon)))) || active1 != a1)
 								return
 							active1.fields["name"] = t1
+							data_core.manifest_changed()
 					if("id")
 						if (istype(active2, /datum/data/record))
 							var/t1 = copytext(sanitize(input("Please input id:", "Secure. records", active1.fields["id"], null)  as text),1,MAX_MESSAGE_LEN)
@@ -696,6 +698,7 @@ What a mess.*/
 							active1.fields["rank"] = href_list["rank"]
 							if(href_list["rank"] in get_all_jobs())
 								active1.fields["real_rank"] = href_list["real_rank"]
+							data_core.manifest_changed()
 
 					if ("Change Criminal Status")
 						if (active2)
@@ -723,7 +726,9 @@ What a mess.*/
 								if ((R.fields["name"] == active1.fields["name"] || R.fields["id"] == active1.fields["id"]))
 									QDEL_NULL(R)
 								else
+							data_core.general -= active1
 							QDEL_NULL(active1)
+							data_core.manifest_changed()
 						if (active2)
 							QDEL_NULL(active2)
 					else

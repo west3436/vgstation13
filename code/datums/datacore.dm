@@ -2,6 +2,12 @@
 	data_core = new /obj/effect/datacore()
 	return 1
 
+/// Call after changing what get_manifest() shows. ID consoles only resend the manifest when told to.
+/obj/effect/datacore/proc/manifest_changed()
+	for(var/datum/tgui/ui in SStgui.all_uis)
+		if(istype(ui.src_object, /obj/machinery/computer/card))
+			ui.send_full_update()
+
 /obj/effect/datacore/proc/manifest_modify(var/name, var/assignment)
 	if(PDA_Manifest.len)
 		PDA_Manifest.len = 0
@@ -20,9 +26,10 @@
 			real_title = J.title
 			break
 
-	if(foundrecord)
+	if(foundrecord && (foundrecord.fields["rank"] != assignment || foundrecord.fields["real_rank"] != real_title))
 		foundrecord.fields["rank"] = assignment
 		foundrecord.fields["real_rank"] = real_title
+		manifest_changed()
 
 /obj/effect/datacore/proc/manifest_inject(var/mob/living/carbon/human/H)
 	if(PDA_Manifest.len)
@@ -131,3 +138,4 @@
 
 		general += G
 		locked += L
+		manifest_changed()

@@ -441,7 +441,9 @@
 			for (var/list/L in list(data_core.general, data_core.medical, data_core.security,data_core.locked))
 				if (L)
 					var/datum/data/record/R = find_record("name", name, L)
+					L -= R
 					QDEL_NULL(R)
+			data_core.manifest_changed()
 			for(var/obj/machinery/telecomms/server/S in telecomms_list)
 				for(var/datum/comm_log_entry/C in S.log_entries)
 					if(C.parameters["realname"] == name)

@@ -99,6 +99,8 @@
 
 				if (R)
 					R.fields["name"] = newname
+					if (L == data_core.general)
+						data_core.manifest_changed()
 
 		// update our pda and id if we have them on our person
 		var/search_id = TRUE

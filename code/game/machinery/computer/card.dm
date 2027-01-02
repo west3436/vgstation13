@@ -108,7 +108,7 @@
 		modify = null
 	else
 		to_chat(usr, "There is nothing to remove from the console.")
-	return
+	SStgui.update_uis(src)
 
 /obj/machinery/computer/card/attackby(obj/item/weapon/card/id/id_card, mob/user)
 	if(!istype(id_card))
@@ -159,7 +159,6 @@
 	data["station_name"] = station_name()
 	data["mode"] = mode
 	data["printing"] = printing
-	data["manifest"] = data_core ? data_core.get_manifest(0) : null
 	data["target_name"] = modify ? modify.name : "-----"
 	data["target_owner"] = modify && modify.registered_name ? modify.registered_name : "-----"
 	data["target_rank"] = get_target_rank()
@@ -220,6 +219,10 @@
 
 		data["regions"] = regions
 	return data
+
+// Resent by data_core.manifest_changed()
+/obj/machinery/computer/card/ui_static_data(mob/user)
+	return list("manifest" = data_core ? data_core.get_manifest(0) : null)
 
 /obj/machinery/computer/card/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -296,6 +299,7 @@
 									var/datum/data/record/R = find_record("name", modify.registered_name, L)
 									if (R)
 										R.fields["override_dept"] = new_dept
+							data_core.manifest_changed()
 
 				else
 					var/list/access = list()
@@ -403,6 +407,7 @@
 			modify.forceMove(get_turf(src))
 			visible_message("<span class='notice'>\A [modify] pops out of \the [src]!</span>")
 			modify = null
+	SStgui.update_uis(src)
 
 /obj/machinery/computer/card/centcom
 	name = "CentCom Identification Computer"

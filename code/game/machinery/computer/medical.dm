@@ -419,6 +419,7 @@
 							active1.fields["p_stat"] = "Physically Unfit"
 						if("disabled")
 							active1.fields["p_stat"] = "Disabled"
+					data_core.manifest_changed()
 
 			if (href_list["m_stat"])
 				if (active1)

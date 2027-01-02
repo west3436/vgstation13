@@ -611,6 +611,7 @@
 		if(!setmedical|| (usr.incapacitated() && !isAdminGhost(usr)) || !usr.hasHUD(HUD_MEDICAL))
 			return
 		gen_record.fields["p_stat"] = setmedical
+		data_core.manifest_changed()
 		if(PDA_Manifest.len)
 			PDA_Manifest.len = 0
 	else if (href_list["medicalsanity"])
