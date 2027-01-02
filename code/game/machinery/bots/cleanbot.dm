@@ -32,6 +32,7 @@
 	var/blood = 1
 	var/crayon = 0
 	var/list/blacklisted_targets = list()
+	var/turf/claimed_tile // The tile we're on our way to clean. Its targetted_by keeps other cleanbots off it.
 	req_access = list(access_janitor)
 	bot_flags = BOT_PATROL|BOT_BEACON|BOT_CONTROL
 	auto_patrol = TRUE
@@ -54,6 +55,7 @@
 
 /obj/machinery/bot/cleanbot/Destroy()
 	cleanbot_list.Remove(src)
+	release_tile()
 	..()
 
 
@@ -64,9 +66,7 @@
 
 /obj/machinery/bot/cleanbot/turn_off()
 	..()
-	if(!isnull(src.target) && isturf(target))
-		var/turf/T = target
-		T.targetted_by = null
+	release_tile()
 	src.target = null
 	old_targets = list()
 	src.icon_state = "[src.icon_initial][src.on]"
@@ -187,7 +187,22 @@ text("<A href='?src=\ref[src];operation=oddbutton'>[src.oddbutton ? "Yes" : "No"
 		visible_message("<span class='warning'>Something flies out of \the [src]! He seems to be acting oddly.</span>")
 		add_oldtarget(get_turf(new /obj/effect/decal/cleanable/blood/gibs(loc)), -1) //So we don't target our own gib)
 
+/obj/machinery/bot/cleanbot/proc/claim_tile(var/turf/T)
+	release_tile()
+	claimed_tile = T
+	T.targetted_by = src
+
+/obj/machinery/bot/cleanbot/proc/release_tile()
+	if(claimed_tile && claimed_tile.targetted_by == src)
+		claimed_tile.targetted_by = null
+	claimed_tile = null
+
+/obj/machinery/bot/cleanbot/give_up_target()
+	release_tile()
+	..()
+
 /obj/machinery/bot/cleanbot/target_selection()
+	release_tile() // We abandoned whatever we were after
 	for(var/turf/T in view(7, src))
 		if(istype(T, /turf/space))
 			continue
@@ -195,14 +210,15 @@ text("<A href='?src=\ref[src];operation=oddbutton'>[src.oddbutton ? "Yes" : "No"
 			if(!is_type_in_list(C, blacklisted_targets) && !T.has_dense_content() && !T.targetted_by && !(T in old_targets))
 				target = T
 				add_oldtarget(T)
-				T.targetted_by = src
+				claim_tile(T)
 				return
 
 /obj/machinery/bot/cleanbot/at_path_target()
-	clean(target)
-	remove_oldtarget(target)
-	target = null
-	return ..()
+	var/turf/tile = target
+	. = ..()
+	clean(tile)
+	remove_oldtarget(tile)
+	release_tile()
 
 /obj/machinery/bot/cleanbot/proc/get_targets() //This seems slightly wasteful, but it will only be called approximately once every six rounds so whatever
 	blacklisted_targets = list()
