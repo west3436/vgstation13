@@ -8,7 +8,7 @@
 
 	return "states, [text]";
 
-/mob/living/silicon/robot/mommi/whisper(message as text)
+/mob/living/silicon/robot/mommi/whisper(message, datum/language/speaking)
 	if (!keeper)
 		return ..()
 	return FALSE

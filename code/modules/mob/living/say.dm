@@ -160,7 +160,7 @@ var/list/headset_modes = list(
 	else if(message_mode)
 		say_testing(src, "Message mode is [message_mode]")
 		if(message_mode != MODE_HOLOPAD)
-			message = copytext(message, 3)
+			message = trim_left(copytext(message, 3)) //A space here would hide the language prefix.
 
 	// SAYCODE 90.0!
 	// We construct our speech object here.
@@ -183,21 +183,16 @@ var/list/headset_modes = list(
 #endif
 			var/n = speech.language
 			message = copytext(message,1+length(n))
+			speech.message = message
 			say_testing(src, "We tried to speak a language we don't have; length = [length(n)], oldmsg = [oldmsg] parsed message = [message]")
 			speech.language = null
 		speech.language = get_default_language()
 		say_testing(src, "Didnt have a language, get_default_language() gave us [speech.language ? speech.language.name : "null"]")
 	speech.message = trim_left(speech.message)
 
-	//Handle speech muffling by muzzles.
-	if(!(speech?.language?.flags & NONORAL))
-		var/mob/living/carbon/C = src
-		switch(C.is_muzzled())
-			if(MUZZLE_SOFT)
-				speech.message = muffle(speech.message)
-			if(MUZZLE_HARD)
-				qdel(speech)
-				return
+	if(message_mode != MODE_WHISPER && !muzzle_speech(speech)) //whisper() does this itself.
+		qdel(speech)
+		return
 
 	if(handle_inherent_channels(speech, message_mode))
 		say_testing(src, "Handled by inherent channel")
@@ -218,23 +213,24 @@ var/list/headset_modes = list(
 			if(findtext(speech.message, syn))
 				score.syndisponses += 1
 
+	var/radio_return = get_speech_flags(message_mode)
+	if(radio_return & NOPASS) //There's a whisper() message_mode, no need to continue the proc if that is called. It treats the speech itself.
+		whisper(speech.message, speech.language)
+		qdel(speech)
+		return
+
 	var/message_range = SPEECH_RANGE
 	if(!isDead()) //Dead players can still talk from dead bodies and it would be inconvenient to have these.
 		treat_speech(speech)
 	if(!speech.message)
 		qdel(speech)
 		return
-	var/radio_return = get_speech_flags(message_mode)
 	if (speech_was_spoken_into_radio(message_mode))
 		speech.wrapper_classes.Add("spoken_into_radio")
-	if(radio_return & NOPASS) //There's a whisper() message_mode, no need to continue the proc if that is called
-		whisper(speech.message, speech.language)
-		qdel(speech)
-		return
 
 	if(radio_return & REDUCE_RANGE)
 		message_range = 1
-	if(copytext(text, length(text)) == "!")
+	if(copytext(speech.message, length(speech.message)) == "!")
 		message_range++
 	if(M_WHISPER in mutations)
 		message_range -= 2
@@ -542,6 +538,17 @@ var/list/headset_modes = list(
 #undef SPEAK_OVER_CHANNEL_INTO_CULT_CHAT
 #undef HEAR_CULT_CHAT
 
+/// Muffles the speech if a soft muzzle covers the mouth. Returns FALSE if a hard one stops it altogether.
+/mob/living/proc/muzzle_speech(datum/speech/speech)
+	if(speech.language?.flags & NONORAL)
+		return TRUE
+	switch(is_muzzled())
+		if(MUZZLE_SOFT)
+			speech.message = muffle(speech.message)
+		if(MUZZLE_HARD)
+			return FALSE
+	return TRUE
+
 /mob/living/proc/treat_speech(var/datum/speech/speech, genesay = 0)
 	if(!(copytext(speech.message, 1, 2) == "*"))
 		for(var/obj/item/I in get_all_slots() + held_items)
@@ -822,7 +829,7 @@ var/list/headset_modes = list(
 			if(client)
 				client.images -= speech_bubble
 
-/mob/living/whisper(message as text)
+/mob/living/whisper(message, datum/language/speaking)
 	if(!IsVocal())
 		to_chat(src, "<span class='warning'>You can't speak while silenced.</span>")
 		return
@@ -844,26 +851,27 @@ var/list/headset_modes = list(
 		return
 
 	var/datum/speech/speech = create_speech(message)
-	speech.language = parse_language(speech.message)
+	speech.language = speaking
 	speech.mode = SPEECH_MODE_WHISPER
 	speech.message_classes.Add("whisper")
 
-	if(istype(speech.language))
-		speech.message = copytext(speech.message,2+length(speech.language.key))
-	else
-		if(!isnull(speech.language))
-			var/n = speech.language
-			speech.message = copytext(speech.message,1+length(n))
-			say_testing(src, "We tried to speak a language we don't have length = [length(n)], oldmsg = [oldmsg] parsed message = [speech.message]")
-			speech.language = null
-		speech.language = get_default_language()
+	if(!speech.language) // Not given when this didn't come through say(), so look for a prefix.
+		speech.language = parse_language(speech.message)
+		if(istype(speech.language))
+			speech.message = copytext(speech.message,2+length(speech.language.key))
+		else
+			if(!isnull(speech.language))
+				var/n = speech.language
+				speech.message = copytext(speech.message,1+length(n))
+				say_testing(src, "We tried to speak a language we don't have length = [length(n)], oldmsg = [oldmsg] parsed message = [speech.message]")
+				speech.language = null
+			speech.language = get_default_language()
 
 	speech.message = trim(speech.message)
 
-	if(!can_speak(message))
+	if(!speech.message || !can_speak(message) || !muzzle_speech(speech))
+		qdel(speech)
 		return
-
-	speech.message = "[message]"
 
 	if (client && client.prefs.muted & MUTE_IC)
 		to_chat(src, "<span class='danger'>You cannot whisper (muted).</span>")
@@ -890,11 +898,6 @@ var/list/headset_modes = list(
 		speech.mode= SPEECH_MODE_FINAL
 		whispers = "whispers with their final breath"
 		said_last_words = src.stat
-	if(!isDead())
-		treat_speech(speech)
-	if(!speech.message)
-		qdel(speech)
-		return
 
 	var/listeners = get_hearers_in_view(1, src) | observers
 	var/eavesdroppers = get_hearers_in_view(2, src) - listeners

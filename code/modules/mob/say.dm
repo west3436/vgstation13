@@ -8,14 +8,15 @@
 	usr.say(message)
 	remove_typing_indicator()
 
-/mob/verb/whisper(message as text)
+/mob/verb/whisper_verb(message as text)
 	set name = "Whisper"
 	set category = "IC"
+
+	whisper(message)
+
+/// Whispers the message in the given language, or in the one its prefix picks if none is given.
+/mob/proc/whisper(message, datum/language/speaking)
 	return
-/*
-/mob/proc/whisper(var/message, var/unheard=" whispers something", var/heard="whispers,", var/apply_filters=1, var/allow_lastwords=1)
-	return
-*/
 
 /mob/verb/me_verb(message as text)
 	set name = "Me"
