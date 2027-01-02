@@ -1,6 +1,7 @@
 #if UNIT_TESTS_ENABLED
 // BEGIN_INCLUDE
 #include "_unit_test.dm"
+#include "airflow.dm"
 #include "airlock_controllers.dm"
 #include "airlock_wires.dm"
 #include "amount_limits.dm"
