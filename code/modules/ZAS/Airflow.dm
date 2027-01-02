@@ -142,7 +142,7 @@ atom/movable/GotoAirflowDest(n)
 	if(airflow_dest == loc)
 		return
 	if(ismob(src))
-		to_chat(src, "<span class='warning'>You are sucked away by airflow!</span>")
+		to_chat(src, "<span class='warning'>You are [n < 0 ? "blown" : "sucked"] away by airflow!</span>")
 
 	var/xo = airflow_dest.x - x
 	var/yo = airflow_dest.y - y

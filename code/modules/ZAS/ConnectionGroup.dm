@@ -28,9 +28,10 @@ Class Procs:
 		Removes this connection from processing and zone edge lists.
 	tick()
 		Called every air tick on edges in the processing list. Equalizes gas.
-	flow(list/movable, differential, repelled)
-		Airflow proc causing all objects in movable to be checked against a pressure differential.
-		If repelled is true, the objects move away from any turf in connecting_turfs, otherwise they approach.
+	flow(zone/blown, differential)
+		Airflow proc causing everything in the zone to be checked against a pressure differential.
+		differential is the zone's pressure minus the pressure on the other side. If it is negative, air is rushing in,
+		and things move away from a turf in connecting_turfs. Otherwise they approach one.
 		A check against vsc.lightest_airflow_pressure should generally be performed before calling this.
 	get_connected_zone(zone/from)
 		Helper proc that allows getting the other zone of an edge given one of them.
@@ -71,19 +72,20 @@ Class Procs:
 
 /connection_edge/proc/recheck()
 
-/connection_edge/proc/flow(list/blown, differential)
+/connection_edge/proc/flow(zone/blown, differential)
 	if(!zas_settings.Get(/datum/ZAS_Setting/airflow_push))
 		return
 
-	for(var/atom/movable/AM in blown)
+	var/strength = abs(differential) //The sign only says which way things go.
+	for(var/atom/movable/AM in blown.movables())
 		//Check for knocking people over
-		if(ismob(AM) && differential > zas_settings.Get(/datum/ZAS_Setting/airflow_stun_pressure))
+		if(ismob(AM) && strength > zas_settings.Get(/datum/ZAS_Setting/airflow_stun_pressure))
 			var/mob/M = AM
-			M.airflow_stun(differential)
+			M.airflow_stun(strength)
 
 		AM.wind_act(differential, connecting_turfs)
 
-		if(AM.check_airflow_movable(differential))
+		if(AM.check_airflow_movable(strength))
 			//Check for things that are in range of the midpoint turfs.
 			var/list/close_turfs = list()
 			for(var/turf/U in connecting_turfs)
@@ -93,7 +95,7 @@ Class Procs:
 				continue
 
 
-			AM.airflow_dest = pick(close_turfs) //Pick a random midpoint to fly towards.
+			AM.airflow_dest = pick(close_turfs) //Pick a random midpoint to fly towards, or away from.
 
 			AM.GotoAirflowDest(differential/10)
 
@@ -134,8 +136,8 @@ Class Procs:
 
 	var/differential = A.air.return_pressure() - B.air.return_pressure()
 	if(abs(differential) >= zas_settings.Get(/datum/ZAS_Setting/airflow_lightest_pressure))
-		flow(A.movables(), differential)
-		flow(B.movables(), -differential)
+		flow(A, differential)
+		flow(B, -differential)
 		A.blow_dust_motes(src, differential)
 		B.blow_dust_motes(src, -differential)
 
@@ -198,7 +200,7 @@ Class Procs:
 
 	var/differential = A.air.return_pressure() - air.return_pressure()
 	if(abs(differential) >= zas_settings.Get(/datum/ZAS_Setting/airflow_lightest_pressure))
-		flow(A.movables(), abs(differential), differential < 0)
+		flow(A, differential)
 		A.blow_dust_motes(src, differential)
 
 	if(equiv)
