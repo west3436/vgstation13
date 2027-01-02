@@ -178,9 +178,6 @@ Auto Patrol: []"},
 	steps_per = 3
 	//process_path()
 
-/obj/machinery/bot/secbot/give_up_target()
-	..(12)
-
 /obj/machinery/bot/secbot/can_patrol()
 	return steps_per == initial_steps_per
 

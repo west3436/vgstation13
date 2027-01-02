@@ -10,6 +10,7 @@
 #define MED_BOT 5 // Medibots
 
 #define BOT_OLDTARGET_FORGET_DEFAULT 100 //100*WaitMachinery
+#define BOT_OLDTARGET_FORGET_UNREACHABLE_MOB 12 // Shorter, since they may soon be somewhere we can get to
 
 #if PATHING_DEBUG == 1
 #define log_path_bot(text) visible_message("[src] : [text]")
@@ -150,7 +151,7 @@
 	if (summoned)
 		return FALSE
 
-	failed_path_searches = 0
+	reset_path_search()
 	look_for_target = TRUE
 	target_selection()
 	look_for_target = FALSE
@@ -163,12 +164,21 @@
 	return (!target || target.gcDestroyed || get_dist(src, target) > target_chasing_distance) && !look_for_target &&!summoned
 
 // Drop a target we can't find a path to, and leave it alone for a while. Override for bots that can still do something from afar.
-/obj/machinery/bot/proc/give_up_target(var/time_to_forget = BOT_OLDTARGET_FORGET_DEFAULT)
+/obj/machinery/bot/proc/give_up_target()
 	if(target && !summoned)
-		add_oldtarget(ismob(target) ? target.name : target, time_to_forget)
+		if(ismob(target))
+			add_oldtarget(target.name, BOT_OLDTARGET_FORGET_UNREACHABLE_MOB)
+		else
+			add_oldtarget(target)
 	summoned = FALSE
 	target = null
 	path = list()
+	reset_path_search()
+
+// The next path we look for is to another target, so the searches that failed don't count for it.
+/obj/machinery/bot/proc/reset_path_search()
+	next_path_search = 0
+	failed_path_searches = 0
 
 //Set time_to_forget to -1 to never forget it
 /obj/machinery/bot/proc/add_oldtarget(var/old_target, var/time_to_forget = BOT_OLDTARGET_FORGET_DEFAULT)
@@ -181,6 +191,10 @@
 
 /obj/machinery/bot/proc/decay_oldtargets()
 	for(var/i in old_targets)
+		var/datum/old_target = i
+		if(istype(old_target) && old_target.gcDestroyed)
+			remove_oldtarget(i)
+			continue
 		if(old_targets[i] < 0) // Never forgotten
 			continue
 		log_path_bot("old target: [i] [old_targets[i]]")
@@ -505,8 +519,7 @@
 				summoned = TRUE
 				destination = get_turf(signal.source)
 				target = get_turf(signal.source)
-				next_path_search = 0
-				failed_path_searches = 0
+				reset_path_search()
 			path = list()
 			patrol_path = list()
 			destinations_queue = list()
@@ -562,13 +575,15 @@
 
 // Looks for a path to our target. If there is none we wait before searching again, and after a few tries we give up on it.
 /obj/machinery/bot/proc/search_path(var/turf/avoid = null)
+	var/atom/searched_target = target
 	calc_path(target, avoid)
 	if(length(path))
 		return TRUE
+	if(target != searched_target) // The search can sleep, and we may be after something else by now
+		return FALSE
 	next_path_search = world.time + PATH_RETRY_DELAY
 	failed_path_searches++
 	if(failed_path_searches >= MAX_FAILED_PATH_SEARCHES)
-		failed_path_searches = 0
 		give_up_target()
 	return FALSE
 

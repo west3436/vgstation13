@@ -172,6 +172,8 @@
 	return !currently_drawing_blood
 
 /obj/machinery/bot/bloodbot/process_bot()
+	decay_oldtargets()
+
 	// Emagged behaviour
 	if (emagged)
 		if (!target)
@@ -193,6 +195,8 @@
 	if (emagged)
 		var/list/possible_targets = list()
 		for(var/mob/living/carbon/human/H in view(target_chasing_distance,src))
+			if(H.name in old_targets)
+				continue
 			if(H.vessel.has_reagent(BLOOD) && !(H.species.anatomy_flags & NO_BLOOD))
 				possible_targets += H
 		if (possible_targets.len)

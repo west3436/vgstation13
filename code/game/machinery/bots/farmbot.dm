@@ -77,6 +77,7 @@
 /obj/machinery/bot/farmbot/turn_off()
 	..()
 	path = list()
+	old_targets = list()
 	icon_state = "[icon_initial][on]"
 	updateUsrDialog()
 
@@ -210,6 +211,8 @@
 	if(!on)
 		return
 
+	decay_oldtargets()
+
 	if(emagged && prob(1) )
 		flick("[icon_initial]_broke", src)
 
@@ -268,10 +271,14 @@
 
 
 
+// We don't have to walk to something that is next to us.
+/obj/machinery/bot/farmbot/proc/gave_up_on(var/obj/thing)
+	return (thing in old_targets) && get_dist(src, thing) > 1
+
 /obj/machinery/bot/farmbot/target_selection()
 	if (emagged) //Find a human and help them!
 		for (var/mob/living/carbon/human/human in view(7,src))
-			if(human.isDead())
+			if(human.isDead() || (human.name in old_targets))
 				continue
 
 			var list/options = list(FARMBOT_MODE_WEED)
@@ -286,10 +293,14 @@
 	else
 		if(setting_refill && tank && tank.reagents.total_volume < 500 )
 			for(var/obj/structure/wc/sink/source in view(7,src) )
+				if(gave_up_on(source))
+					continue
 				target = source
 				mode = FARMBOT_MODE_REFILL
 				return 1
 		for(var/obj/machinery/portable_atmospherics/hydroponics/tray in view(7,src) )
+			if(gave_up_on(tray))
+				continue
 			var newMode = GetNeededMode(tray)
 			if(newMode)
 				mode = newMode
