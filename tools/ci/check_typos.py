@@ -29,7 +29,7 @@ RULES = {
 NOT = re.compile(r"(?<![!\w])!(?![!=])\s*")
 NAME = re.compile(r"(?:::|\?[.:]|[.:])?\s*(?:\.\.|[A-Za-z_]\w*|\d+(?:\.\d+)?)")
 COMPARISON = re.compile(r"[ \t]*(?:==|!=|<=|>=|<(?!<)|>(?!>))\s*(!?)")
-SPAWN = re.compile(r"\bspawn\b[ \t]*")
+SPAWN = re.compile(r"(?<![\w/])spawn\b[ \t]*")  # Not a type path, like /obj/effect/spawn
 PAIRS = {"(": ")", "[": "]"}
 
 

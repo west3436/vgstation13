@@ -57,6 +57,7 @@ class CheckTyposTest(unittest.TestCase):
         self.check("#define TEST \\\n\tspawn(5) \\\n\tdelayed()\n")
         self.check("/proc/test()\n\tspawn(5)\n\t{\n\t\tdelayed()\n\t}\n")
         self.check("/proc/spawn_test()\n\tspawn_loot()\n")
+        self.check("/obj/effect/spawn\n/proc/test()\n\tvar/type = /obj/effect/spawn\n\treturn type\n")
 
 
 if __name__ == "__main__":
