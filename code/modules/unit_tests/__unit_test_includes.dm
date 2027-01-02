@@ -76,6 +76,7 @@
 #include "mommi_drop.dm"
 #include "mommi_parking_brake.dm"
 #include "names.dm"
+#include "necrosis_surgery.dm"
 #include "object_references.dm"
 #include "opendream_accounts.dm"
 #include "opendream_link_codes.dm"
