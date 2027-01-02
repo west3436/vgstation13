@@ -21,10 +21,13 @@
 	var/window_size
 	/// The interface (template) to be used for this UI.
 	var/interface
-	/// Update the UI every MC tick.
-	var/autoupdate = TRUE
+	/// Resend ui_data() on every SStgui tick. Opt in with set_autoupdate() when the data changes on its own, such as
+	/// a pressure or a timer. Otherwise call SStgui.update_uis(src_object) where it changes.
+	var/autoupdate = FALSE
 	/// If the UI has been initialized yet.
 	var/initialized = FALSE
+	/// An update was dropped because the window was still loading
+	var/update_missed = FALSE
 	/// The world.time this UI has to finish its first handshake by, set once in open()
 	var/initialization_deadline
 	/// Stops further updates when close() was called.
@@ -182,7 +185,7 @@
 /**
  * public
  *
- * Enable/disable auto-updating of the UI.
+ * Enable/disable auto-updating of the UI. It is off by default.
  *
  * required value bool Enable/disable auto-updating.
  */
@@ -222,11 +225,13 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_full_update(custom_data, force)
+	if(!initialized)
+		update_missed = TRUE
 	if(!user.client || !initialized || closing)
 		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
-		addtimer(new /callback(src, PROC_REF(send_full_update), custom_data, force), COOLDOWN_TIMELEFT(src, refresh_cooldown), TIMER_UNIQUE)
+		addtimer(new /callback(src, PROC_REF(send_full_update), custom_data, force), COOLDOWN_TIMELEFT(src, refresh_cooldown), TIMER_UNIQUE | TIMER_NO_HASH_WAIT)
 		return
 	refreshing = FALSE
 	var/should_update_data = force || status >= UI_UPDATE
@@ -245,6 +250,8 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
+	if(!initialized && !autoupdate)
+		update_missed = TRUE
 	if(!user.client || !initialized || closing)
 		return
 	var/should_update_data = force || status >= UI_UPDATE
@@ -322,13 +329,14 @@
 	if(status != UI_DISABLED && (autoupdate || force))
 		src_object.tgui_interact(user, src)
 		return
-	// Update status only
+	// Update status only, unless the window was disabled: it missed every data update until now
+	var/was_disabled = status == UI_DISABLED
 	var/needs_update = process_status()
 	if(status <= UI_CLOSE)
 		close()
 		return
 	if(needs_update)
-		window.send_message("update", get_payload())
+		window.send_message("update", get_payload(with_data = was_disabled))
 
 /**
  * private
@@ -361,9 +369,10 @@
 			// Send a full update when the user manually refreshes the UI
 			if(initialized)
 				send_full_update()
-			initialized = TRUE
+			else
+				finish_initialization()
 		if("ping/reply")
-			initialized = TRUE
+			finish_initialization()
 		if("suspend")
 			close(can_be_suspended = TRUE)
 		if("close")
@@ -392,6 +401,13 @@
 				return
 
 			append_ui_element(byond_ui_id)
+
+/// The window can take updates from now on. Send it whatever changed while it was loading.
+/datum/tgui/proc/finish_initialization()
+	initialized = TRUE
+	if(update_missed)
+		update_missed = FALSE
+		send_full_update()
 
 /datum/tgui/proc/append_ui_element(var/ui_element_id)
 	if (!open_byondui_elements)

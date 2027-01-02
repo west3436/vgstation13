@@ -162,8 +162,10 @@
 			line_count++
 
 		repeat--
+		SStgui.update_uis(src)
 	playing = 0
 	repeat = 0
+	SStgui.update_uis(src)
 	tgui_interact(user)
 
 /datum/song/ui_state(mob/user)
@@ -308,6 +310,7 @@
 						lines.Remove(l)
 					else
 						linenum++
+				SStgui.update_uis(src)
 				tgui_interact(usr)
 		if("repeat")
 			if(playing)

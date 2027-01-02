@@ -78,6 +78,7 @@ var/global/list/camera_bugs = list()
 		// Open UI
 		ui = new(user, src, tgui_interface, name)
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 	if(loc != user)
 		ui.close()

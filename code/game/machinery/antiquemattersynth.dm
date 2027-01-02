@@ -120,6 +120,7 @@ list("category" = "machinery", "name" = "MSGS", "path" = /obj/machinery/atmosphe
 	if (!ui)
 		ui = new(user, src, "AntiqueSynth", "Antique Matter Synthesizer")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/power/antiquesynth/ui_data(mob/user)
 	var/list/data = list()
@@ -129,10 +130,12 @@ list("category" = "machinery", "name" = "MSGS", "path" = /obj/machinery/atmosphe
 	data["charging"] = charged_last_tick
 	data["consumption"] = round(consumption/MEGAWATT,0.1)
 	data["active"] = on
-	data["synthList"] = synth_designs
 	data["selectedCategory"] = category
 	data["categories"] = categories
 	return data
+
+/obj/machinery/power/antiquesynth/ui_static_data(mob/user)
+	return list("synthList" = synth_designs)
 
 /obj/machinery/power/antiquesynth/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()

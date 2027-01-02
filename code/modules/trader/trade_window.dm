@@ -192,6 +192,7 @@
 	if (!ui)
 		ui = new(user, src, "TradeWindow", "Trade Window")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/structure/trade_window/ui_data(mob/user)
 	var/list/data = list()

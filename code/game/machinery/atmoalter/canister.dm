@@ -369,6 +369,7 @@
 	if (!ui)
 		ui = new(user, src, "Canister", "Canister")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/portable_atmospherics/canister/ui_data(mob/user)
 	var/list/data = list()

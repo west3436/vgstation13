@@ -42,6 +42,7 @@
 	if(!ui)
 		ui = new(user, src, "Scp294", "[src.name]")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/chem_dispenser/scp_294/ui_data(mob/user)
 	var/list/data = list()

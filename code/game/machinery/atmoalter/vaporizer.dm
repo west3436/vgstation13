@@ -122,6 +122,7 @@
 	if (!ui)
 		ui = new(user, src, "Vaporizer", "Industrial Vaporizer")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/vaporizer/ui_data(mob/user)
 	var/list/data = list()

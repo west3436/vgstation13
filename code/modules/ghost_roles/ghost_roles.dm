@@ -55,6 +55,7 @@ var/datum/ghost_role_controller/ghost_roles = new
 	if(!ui)
 		ui = new(user, src, "GhostRoles", "Ghost Roles")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /datum/ghost_role_controller/ui_state(mob/user)
 	return global.observer_state

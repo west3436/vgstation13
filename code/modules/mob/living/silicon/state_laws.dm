@@ -114,6 +114,7 @@
 	if(!ui)
 		ui = new(user, src, "StateLaws", "State Laws")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /mob/living/silicon/ui_data(mob/user)
 	refresh_state_laws_ui(user)

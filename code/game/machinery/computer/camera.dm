@@ -119,6 +119,7 @@ var/list/obj/machinery/camera/cyborg_cams = list(
 		// Open UI
 		ui = new(user, src, tgui_interface, name)
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/computer/security/ui_data()
 	var/list/data = list()

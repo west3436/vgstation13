@@ -177,6 +177,7 @@
 	if(!ui)
 		ui = new(user, src, "PortableScrubber", "Portable Scrubber")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/portable_atmospherics/scrubber/ui_data(mob/user)
 	var/list/data = list()

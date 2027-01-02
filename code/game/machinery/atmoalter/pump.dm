@@ -115,6 +115,7 @@
 	if(!ui)
 		ui = new(user, src, "PortablePump", "Portable Pump")
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/portable_atmospherics/pump/ui_data(mob/user)
 	var/list/data = list()

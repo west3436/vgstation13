@@ -82,6 +82,7 @@
 				usr.put_in_hands(pda_device)
 			pda_device = null
 			update_icon()
+			SStgui.update_uis(src)
 		else
 			to_chat(usr, "There is nothing to remove from the console.")
 		return

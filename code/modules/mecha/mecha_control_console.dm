@@ -24,6 +24,7 @@
 	if(!ui)
 		ui = new(user, src, "MechaControlConsole", name)
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/computer/mecha/ui_data(mob/user)
 	var/list/data = list()

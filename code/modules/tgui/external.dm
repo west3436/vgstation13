@@ -60,7 +60,7 @@
  * public
  *
  * Forces an update on static data. Should be done manually whenever something
- * happens to change static data.
+ * happens to change static data: an auto-updating window doesn't resend it.
  *
  * required user the mob currently interacting with the ui
  * optional ui ui to be updated

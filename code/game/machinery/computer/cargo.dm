@@ -264,6 +264,7 @@ For vending packs, see vending_packs.dm*/
 	if (!ui)
 		ui = new(user, src, "SupplyConsole", name)
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/computer/supplycomp/proc/offers_pack(var/datum/supply_packs/pack)
 	return (pack.hidden && hacked) || (pack.contraband && can_order_contraband) || (!pack.contraband && !pack.hidden)
@@ -753,6 +754,7 @@ For vending packs, see vending_packs.dm*/
 	if (!ui)
 		ui = new(user, src, "OrderConsole", name)
 		ui.open()
+		ui.set_autoupdate(TRUE)
 
 /obj/machinery/computer/ordercomp/proc/offers_pack(var/datum/supply_packs/pack)
 	return !pack.contraband && !pack.hidden
