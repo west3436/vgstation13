@@ -178,6 +178,9 @@ Auto Patrol: []"},
 	steps_per = 3
 	//process_path()
 
+/obj/machinery/bot/secbot/give_up_target()
+	..(12)
+
 /obj/machinery/bot/secbot/can_patrol()
 	return steps_per == initial_steps_per
 
@@ -289,18 +292,7 @@ Auto Patrol: []"},
 				cuffing = 1
 				var/cuff_time = emagged ? 2 SECONDS : 6 SECONDS
 				spawn(cuff_time)
-					if (Adjacent(M))
-						if (!istype(M))
-							return
-						if (M.handcuffed)
-							return
-						M.handcuffed = new /obj/item/weapon/handcuffs(M)
-						M.update_inv_handcuffed()	//update handcuff overlays
-						playsound(src, pick('sound/voice/bgod.ogg', 'sound/voice/biamthelaw.ogg', 'sound/voice/bsecureday.ogg', 'sound/voice/bradio.ogg', 'sound/voice/binsult.ogg', 'sound/voice/bcreep.ogg'), 50, 0)
-						spawn (1.5 SECONDS)
-							cuffing = 0
-					else
-						cuffing = 0
+					finish_cuffing(M)
 			if(declare_arrests)
 				var/area/location = get_area(src)
 				broadcast_security_hud_message("[name] is [arrest_type ? "detaining" : "arresting"] level [threatlevel] suspect <b>[M]</b> in <b>[location]</b>", src)
@@ -308,6 +300,17 @@ Auto Patrol: []"},
 
 			anchored = 1
 			return
+
+/obj/machinery/bot/secbot/proc/finish_cuffing(var/mob/living/carbon/M)
+	cuffing = 0
+	if (!Adjacent(M) || !istype(M) || M.handcuffed)
+		return
+	M.handcuffed = new /obj/item/weapon/handcuffs(M)
+	M.update_inv_handcuffed()	//update handcuff overlays
+	playsound(src, pick('sound/voice/bgod.ogg', 'sound/voice/biamthelaw.ogg', 'sound/voice/bsecureday.ogg', 'sound/voice/bradio.ogg', 'sound/voice/binsult.ogg', 'sound/voice/bcreep.ogg'), 50, 0)
+	cuffing = 1 // Stay with them for a moment
+	spawn (1.5 SECONDS)
+		cuffing = 0
 
 /obj/machinery/bot/secbot/return_status()
 	if (target)
