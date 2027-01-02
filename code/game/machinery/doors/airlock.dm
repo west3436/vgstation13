@@ -1577,10 +1577,10 @@ About the new airlock wires panel:
 
 	playsound(src,soundeffect, 30, 1)
 
-	for(var/turf/T in loc)
-		var/obj/structure/window/W = locate(/obj/structure/window) in T
-		if (W)
-			W.shatter()
+	for(var/turf/T in locs)
+		for(var/obj/structure/window/W in T)
+			if(W.is_fulltile && !W.blocks_doors(src)) // A window on the edge of the tile isn't in the way
+				W.shatter()
 
 	..()
 	return

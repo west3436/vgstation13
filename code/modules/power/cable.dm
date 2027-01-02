@@ -440,8 +440,9 @@ By design, d1 is the smallest direction and d2 is the highest
 	// first let's add turf cables to our powernet
 	// then we'll connect machines on turf with a node cable is present
 
-	for(var/datum/power_connection/C in get_turf(src))
-		if(C.powernet == powernet)
+	var/turf/our_turf = get_turf(src)
+	for(var/datum/power_connection/C in our_turf?.power_connections)
+		if(!C.parent.anchored || C.powernet == powernet) // Loose ones connect when they're secured
 			continue
 		connections += C //we'll connect the machines after all cables are merged
 

@@ -719,7 +719,7 @@
 			if(!mute)
 				to_chat(src, "<span class='notice'>You need to feed more first.</span>")
 	else
-		channeling_flags &= !GRUE_DRAINLIGHT
+		channeling_flags &= ~GRUE_DRAINLIGHT
 		set_light(0)
 		if(nutrienergy)
 			if(!mute)

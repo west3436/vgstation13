@@ -647,7 +647,7 @@
 		var/obj/item/tool/solder/S = I
 		if(S.do_solder(user, src,4 SECONDS,4))
 			S.playtoolsound(loc, 100)
-			stat &= !BROKEN
+			stat &= ~BROKEN
 			emagged = FALSE
 			to_chat(user, "<span class='notice'>You repair the blown out electronics in the suit storage unit.</span>")
 	if((stat & (FORCEDISABLE|NOPOWER)) && iscrowbar(I) && !islocked && ((helmet) || (suit) || (boots) || (mask)) )
