@@ -381,8 +381,8 @@
 /obj/item/deployable_wild_hornet_hive/dropped(var/mob/user)
 	..()
 	spawn(1)//no way around it since throwing also drops the item
-	if (isturf(loc) && !throwing)
-		spawn_hive()
+		if (isturf(loc) && !throwing)
+			spawn_hive()
 
 /obj/item/deployable_wild_hornet_hive/afterattack(var/atom/A, var/mob/living/user, var/proximity_flag, var/click_parameters)
 	if(!proximity_flag)

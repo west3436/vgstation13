@@ -769,8 +769,7 @@ var/global/num_vending_terminals = 1
 	visible_message("<span class='warning'>[src] goes off!</span>")
 
 	spawn(ticks)
-
-	power_change()
+		power_change()
 
 /obj/machinery/vending/proc/damaged(var/coef=1)
 	src.health -= 4*coef

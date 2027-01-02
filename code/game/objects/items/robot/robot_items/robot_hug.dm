@@ -98,7 +98,7 @@
 				use_cell_charge(user,500)
 				shock_cooldown = TRUE
 				spawn(2 SECONDS)
-				shock_cooldown = FALSE
+					shock_cooldown = FALSE
 		if(HUGMODE_CRUSH)
 			if(!crush_cooldown)
 				if(ishuman(M))
@@ -113,4 +113,4 @@
 				use_cell_charge(user,300)
 				crush_cooldown = TRUE
 				spawn(2 SECONDS)
-				crush_cooldown = FALSE
+					crush_cooldown = FALSE

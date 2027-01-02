@@ -119,27 +119,27 @@ var/global/datum/shuttle/escape/escape_shuttle = new(starting_area=/area/shuttle
 
 		spawn(5 SECONDS)
 
-		if(!move_to_dock(crash_dock, 0, 180))
-			message_admins("Warning: [src] failed to crash into shuttle.")
-		else
-			explosion(get_turf(crash_dock), 2, 3, 4, 6)
+			if(!move_to_dock(crash_dock, 0, 180))
+				message_admins("Warning: [src] failed to crash into shuttle.")
+			else
+				explosion(get_turf(crash_dock), 2, 3, 4, 6)
 
-			for(var/mob/living/M in emergency_shuttle.shuttle.shuttle_contents())
-				shake_camera(M, 10, 1)
-				if(iscarbon(M) || !M.anchored)
-					M.Knockdown(3)
+				for(var/mob/living/M in emergency_shuttle.shuttle.shuttle_contents())
+					shake_camera(M, 10, 1)
+					if(iscarbon(M) || !M.anchored)
+						M.Knockdown(3)
 
 
-			// The pod crashed into the shuttle. Make it part of the shuttle
-			// Automatic wall smoothing is gay and causes the pod to 'merge' with the shuttle visually
-			// instead of wasting time solving an issue caused by a worthless feature im going to cheat
+				// The pod crashed into the shuttle. Make it part of the shuttle
+				// Automatic wall smoothing is gay and causes the pod to 'merge' with the shuttle visually
+				// instead of wasting time solving an issue caused by a worthless feature im going to cheat
 
-			spawn(2 SECONDS)
-				for(var/area/pod_area in linked_areas)
-					for(var/turf/T in pod_area)
-						T.set_area(emergency_shuttle.shuttle.linked_area)
-					qdel(pod_area)
-				qdel(src)
+				spawn(2 SECONDS)
+					for(var/area/pod_area in linked_areas)
+						for(var/turf/T in pod_area)
+							T.set_area(emergency_shuttle.shuttle.linked_area)
+						qdel(pod_area)
+					qdel(src)
 
 
 var/global/datum/shuttle/escape/pod/one/EP1 = new(starting_area=/area/shuttle/escape_pod1)

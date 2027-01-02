@@ -321,7 +321,7 @@ var/datum/controller/gameticker/ticker
 
 	if(config.sql_enabled)
 		spawn(3000)
-		statistic_cycle() // Polls population totals regularly and stores them in an SQL DB -- TLE
+			statistic_cycle() // Polls population totals regularly and stores them in an SQL DB -- TLE
 
 	//mode.Clean_Antags()
 	//start_events() //handles random events and space dust.

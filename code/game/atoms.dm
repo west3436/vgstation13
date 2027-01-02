@@ -154,8 +154,8 @@ var/global/list/ghdel_profiling_roundstart = list()
 			src.pixel_y += rand(-intensity, intensity) * PIXEL_MULTIPLIER
 
 	spawn(2)
-	src.pixel_x = old_pixel_x
-	src.pixel_y = old_pixel_y
+		src.pixel_x = old_pixel_x
+		src.pixel_y = old_pixel_y
 
 // NOTE FROM AMATEUR CODER WHO STRUGGLED WITH RUNTIMES
 // throw_impact is called multiple times when an item is thrown: see /atom/movable/proc/hit_check at atoms_movable.dm

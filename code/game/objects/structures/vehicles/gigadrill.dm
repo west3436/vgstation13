@@ -34,7 +34,7 @@
 	if(occupant)
 		occupant.pixel_y += 2
 		spawn(1)
-		occupant.pixel_y -= 2
+			occupant.pixel_y -= 2
 
 /obj/structure/bed/chair/vehicle/gigadrill/handle_layer()
 	if(dir == NORTH)

@@ -319,7 +319,7 @@ var/static/impaired_scale = list(40, 40, 40, 20, 16, 12, 9, 6, 3, 1)
 	if (_modifiers[1] > 0)//only do the thing if our mob actually can get blinded
 		overlay_fullscreen("blind", /obj/abstract/screen/fullscreen/blind)
 		spawn(40)
-		clear_fullscreen("blind")
+			clear_fullscreen("blind")
 
 /mob/proc/enable_nearsightedness(var/_severity, var/_animate = TRUE)//actually handles blindess too
 	perception_filters.enabled_filters |= P_FILTER_IMPAIRED_VISION

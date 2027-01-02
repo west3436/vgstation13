@@ -343,7 +343,7 @@
 		occupant.Knockdown(10)
 		occupant.Stun(10)
 		spawn(10)
-		emergency_eject()
+			emergency_eject()
 
 /obj/mecha/proc/emergency_eject(var/exit = loc)
 	if (occupant)
@@ -351,5 +351,5 @@
 		log_message("Emergency ejection.",1)
 		occupant_message("<span class='red'>Emergency ejection protocol engaged.</span>")
 		spawn(10)
-		if (occupant)
-			go_out()
+			if (occupant)
+				go_out()

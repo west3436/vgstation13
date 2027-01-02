@@ -944,7 +944,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 			open = 0
 
 		if(isslimeperson(owner) && organ)
-			spawn(1)
+			// Let the borer out before the limb melts with it inside
 			if(organ.borer)
 				organ.borer.detach()
 			if(name != LIMB_HEAD)

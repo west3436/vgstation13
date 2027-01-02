@@ -555,7 +555,7 @@ var/list/headset_modes = list(
 			braindamagespeechcooldown = TRUE
 			speech.message = derpspeech(speech.message, stuttering)
 			spawn(1 SECONDS)
-			braindamagespeechcooldown = FALSE
+				braindamagespeechcooldown = FALSE
 
 	if(stuttering || (undergoing_hypothermia() == MODERATE_HYPOTHERMIA && prob(25)) )
 		speech.message = stutter(speech.message)
