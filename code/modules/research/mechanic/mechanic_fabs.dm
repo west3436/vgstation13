@@ -154,7 +154,11 @@
 			materials_list.Add(list(list("name" = material.processed_name, "storage" = materials.storage[matID], "commands" = list("eject" = matID))))
 	data["materials"] = materials_list
 	data["removableDesigns"] = removable_designs
+	data["ui_variant"] = ui_variant
+	return data
 
+/obj/machinery/r_n_d/fabricator/mechanic_fab/ui_static_data(mob/user)
+	var/list/data = list()
 	var/list/parts_list = list()
 	for(var/set_name in part_sets)
 		var/list/parts = part_sets[set_name]
@@ -165,7 +169,6 @@
 			set_name_list.Add(list(list("name" = part.name, "cost" = output_part_cost(part), "time" = get_construction_time_w_coeff(part)/10, "command1" = list("add_to_queue" = "[i][set_name]"), "command2" = list("build" = "[i][set_name]"), "command3" = list("remove_design" = "[i][set_name]"))))
 		parts_list[set_name] = set_name_list
 	data["parts"] = parts_list
-	data["ui_variant"] = ui_variant
 	return data
 
 /obj/machinery/r_n_d/fabricator/mechanic_fab/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -178,6 +181,7 @@
 	if(action == "remove_design" && removable_designs)
 		var/datum/design/part = getTopicDesign(params["remove_design"])
 		remove_part_from_set(copytext(params["remove_design"], 2), part)
+		update_static_data_for_all_viewers()
 		return TRUE
 
 	return FALSE
@@ -199,6 +203,7 @@
 		if(!design.materials.len)
 			return 0
 		if(add_part_to_set(src.one_part_set_only ? "Generic" : design.category, design))
+			update_static_data_for_all_viewers()
 			return 1
 		else
 			return 0

@@ -88,6 +88,8 @@
 		if(console_tech > machine_tech)
 			machine_tech = console_tech
 	time_coeff = max(round(initial(time_coeff) - (initial(time_coeff)*((machine_tech - 1)+(laser_rating * 3)))/25,0.01), min_cap_T)
+	// Every design's cost and time depend on these, and research brings new designs in along with them
+	update_static_data_for_all_viewers()
 
 /obj/machinery/r_n_d/fabricator/emag_act()
 	sleep()
@@ -551,7 +553,11 @@
 		if(material && materials.storage[matID] > 0)
 			materials_list.Add(list(list("name" = material.processed_name, "storage" = materials.storage[matID], "commands" = list("eject" = matID)))) // get the amount of the materials
 	data["materials"] = materials_list
+	return data
 
+// The design list is long, so it's only sent again when update_coeff() or a change to part_sets asks for it
+/obj/machinery/r_n_d/fabricator/ui_static_data(mob/user)
+	var/list/data = list()
 	var/list/parts_list = list() // setup a list to get all the information for parts
 
 	for(var/set_name in part_sets)
