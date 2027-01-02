@@ -165,51 +165,9 @@ var/global/list/rnd_machines = list()
 		to_chat(user, "\The [src] must be linked to an R&D console first!")
 		return 1
 	if(istype(O,/obj/item/stack/sheet) && research_flags &TAKESMATIN)
-		var/found = "" //the matID we're compatible with
-		var/obj/item/stack/sheet/stack = O
-		for(var/matID in materials.storage)
-			var/datum/material/M = materials.getMaterial(matID)
-			if(M.sheettype==stack.type)
-				found = matID
-		if(!user.Adjacent(src) || !stack || !stack.loc || (stack.loc != user && !isgripper(stack.loc)))
+		if(!user.Adjacent(src) || (O.loc != user && !isgripper(O.loc)))
 			return 1
-		var/amount = 0
-		amount = min(stack.amount, round((max_material_storage-TotalMaterials())/stack.perunit))
-
-		if (!(amount > 0))
-			to_chat(user, "<span class='warning'>\The [src]'s material bin is full. Please remove material before adding more.</span>")
-			return 1
-
-		if (busy)
-			to_chat(user, "<span class='warning'>\The [src] is busy. Please wait for completion of previous operation.</span>")
-			return 1
-
-		busy = TRUE
-
-		if(research_flags & HASMAT_OVER)
-			update_icon()
-			overlays |= image(icon = icon, icon_state = "[base_state]_[stack.name]")
-			if(default_mat_overlays)
-				overlays |= image(icon = icon, icon_state = "autolathe_[stack.name]")
-			spawn(ANIM_LENGTH)
-				overlays -= image(icon = icon, icon_state = "[base_state]_[stack.name]")
-				if(default_mat_overlays)
-					overlays -= image(icon = icon, icon_state = "autolathe_[stack.name]")
-
-		icon_state = "[base_state]"
-		use_power(max(1000, (3750*amount/10)))
-		stack.use(amount)
-		to_chat(user, "<span class='notice'>You add [amount] sheet[amount > 1 ? "s":""] to the [src].</span>")
-		icon_state = "[base_state]"
-
-		var/datum/material/material = materials.getMaterial(found)
-		if(material == 0)
-			busy = FALSE
-			return 1
-		materials.addAmount(found, amount * material.cc_per_sheet)
-		spawn(ANIM_LENGTH)
-			busy = FALSE
-		return 1
+		return insert_item(O, user, TRUE)
 	return 0
 
 /obj/machinery/r_n_d/attackby(var/obj/item/O as obj, var/mob/user as mob)
@@ -230,6 +188,10 @@ var/global/list/rnd_machines = list()
 	if (!linked_console && !(istype(src, /obj/machinery/r_n_d/fabricator))) //fabricators get a free pass because they aren't tied to a console
 		to_chat(user, "\The [src] must be linked to an R&D console first!")
 		return 1
+	return insert_item(O, user)
+
+//Adds sheets to our storage if we take their material, or recycles the item if it's something else. Alt-clicking adds as much of the stack as fits.
+/obj/machinery/r_n_d/proc/insert_item(var/obj/item/O, var/mob/user, var/whole_stack = FALSE)
 	if(istype(O,/obj/item/stack/sheet) && research_flags &TAKESMATIN)
 
 		var/found = "" //the matID we're compatible with
@@ -239,13 +201,13 @@ var/global/list/rnd_machines = list()
 				found = matID
 		if(!found)
 			if(O.materials && research_flags &FAB_RECYCLER)
-				return 0 //let the autolathe try to do it's thing
+				return recycle_item(O, user)
 			to_chat(user, "<span class='warning'>\The [src] rejects \the [O.name].</span>")
 			return 1
 		if(allowed_materials && allowed_materials.len)
 			if(!(found in allowed_materials))
 				if(O.materials && research_flags &FAB_RECYCLER)
-					return 0 //let the autolathe try to do it's thing
+					return recycle_item(O, user)
 				to_chat(user, "<span class='warning'>\The [src] rejects \the [O.name].</span>")
 				return 1
 
@@ -255,7 +217,9 @@ var/global/list/rnd_machines = list()
 			return 1
 
 		var/obj/item/stack/sheet/stack = O
-		var/amount = round(input("How many sheets do you want to add? (0 - [stack.amount])") as num)//No decimals
+		var/amount = stack.amount
+		if(!whole_stack)
+			amount = round(input("How many sheets do you want to add? (0 - [stack.amount])") as num)//No decimals
 		if(!user.Adjacent(src) || !O || !O.loc || (O.loc != user && !isgripper(O.loc)))
 			return 1
 		if(!(amount > 0))
@@ -300,6 +264,9 @@ var/global/list/rnd_machines = list()
 		spawn(ANIM_LENGTH)
 			busy = FALSE
 		return 1
+	return recycle_item(O, user)
+
+/obj/machinery/r_n_d/proc/recycle_item(var/obj/item/O, var/mob/user)
 	if(O.materials && (research_flags & FAB_RECYCLER) && !istype(O, /obj/item/device/material_synth))
 		if(O.materials.getVolume() + src.materials.getVolume() > max_material_storage)
 			to_chat(user, "\The [src]'s material bin is too full to recycle \the [O].")
