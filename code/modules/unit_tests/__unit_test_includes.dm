@@ -136,6 +136,7 @@
 #include "timers.dm"
 #include "transform_spells.dm"
 #include "turretid.dm"
+#include "typo_fixes.dm"
 #include "vault_mob_pausing.dm"
 #include "vector.dm"
 #include "vending_mind_ui.dm"
