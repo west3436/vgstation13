@@ -39,7 +39,7 @@
 /mob/living/proc/run_armor_absorb(var/def_zone = null, var/attack_flag = "melee", var/initial_damage)
 	var/armor = getarmorabsorb(def_zone, attack_flag)
 	var/final_damage = initial_damage
-	if(armor)
+	if(armor > 0) //Armor plates have negative absorb against energy, which would cancel the hit
 		var/damage_multiplier = final_damage/armor
 		if(damage_multiplier < 1)
 			final_damage *= damage_multiplier

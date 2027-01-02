@@ -69,7 +69,7 @@ emp_act
 	if(def_zone)
 		if(isorgan(def_zone))
 			return checkarmorabsorb(def_zone, type)
-		var/datum/organ/external/affecting = get_organ(ran_zone(def_zone))
+		var/datum/organ/external/affecting = get_organ(check_zone(def_zone))
 		return checkarmorabsorb(affecting, type)
 		//If a specific bodypart is targetted, check how that bodypart is protected and return the value.
 
@@ -548,7 +548,7 @@ emp_act
 				ear_damage += 15
 				ear_deaf += 60
 			if (prob(50) && !shielded)
-				if (!prob((gotarmor-100)*-1))
+				if (prob(100-gotarmor))
 					Paralyse(10)
 
 

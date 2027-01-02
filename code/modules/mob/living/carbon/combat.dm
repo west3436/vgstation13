@@ -92,7 +92,7 @@
 		add_logs(user, src, "ineffectively attacked", admin=1, object=I, addition="weapon force: [power]")
 		return TRUE
 
-	var/damage = run_armor_absorb(target_zone, I.damtype, power)
+	var/damage = run_armor_absorb(affecting || target_zone, "melee", power)
 
 	var/actual_damage_done
 	if (affecting)

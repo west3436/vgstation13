@@ -159,7 +159,7 @@ var/list/impact_master = list()
 	var/mob/living/L = atarget
 	if(L.flags & INVULNERABLE)
 		return 0
-	hit_apply(L)
+	hit_apply(L, blocked)
 	if(jittery)
 		L.Jitter(jittery)
 	if(!isnull(hitsound))

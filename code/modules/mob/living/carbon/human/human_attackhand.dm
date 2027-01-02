@@ -41,23 +41,17 @@
 		armor_modifier = 5
 		damage += 4*dam_check
 
-	var/datum/organ/external/affecting = get_organ(ran_zone(M.zone_sel.selecting))
-
-	var/armorblock = run_armor_check(affecting, modifier = armor_modifier) //Bites are easy to stop, hence the modifier value
-	switch(armorblock)
-		if(1) //Partial block
-			damage = max(0, damage - 3)
-		if(2) //Full block
-			damage = 0
-
 	var/attacktype = "bitten"
 	var/datum/butchering_product/teeth/T = locate(/datum/butchering_product/teeth) in M.butchering_drops
-
-	damage = run_armor_absorb(affecting, "melee", damage)
-
 	if(!T?.amount)
 		attacktype = "gummed"
 		damage = 1
+
+	var/datum/organ/external/affecting = get_organ(ran_zone(M.zone_sel.selecting))
+
+	var/armorblock = run_armor_check(affecting, modifier = armor_modifier) //Bites are easy to stop, hence the modifier value
+	damage = max(0, (damage/100)*(100-armorblock))
+	damage = run_armor_absorb(affecting, "melee", damage)
 
 	if(!damage && dam_check)
 		playsound(loc, 'sound/weapons/punchmiss.ogg', 25, 1, -1)

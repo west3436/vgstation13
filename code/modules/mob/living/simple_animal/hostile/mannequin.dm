@@ -186,7 +186,7 @@
 
 /mob/living/simple_animal/hostile/mannequin/getarmor(var/def_zone, var/type)
 	if(def_zone)
-		return checkarmor(ran_zone(def_zone), type)
+		return checkarmor(check_zone(def_zone), type)
 
 	var/armorval = 0
 	var/limbnum = 0
@@ -197,7 +197,7 @@
 
 /mob/living/simple_animal/hostile/mannequin/getarmorabsorb(var/def_zone, var/type)
 	if(def_zone)
-		return checkarmorabsorb(ran_zone(def_zone), type)
+		return checkarmorabsorb(check_zone(def_zone), type)
 
 	var/armorval = 0
 	var/limbnum = 0
