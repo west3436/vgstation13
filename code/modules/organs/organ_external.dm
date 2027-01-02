@@ -945,7 +945,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 		if(isslimeperson(owner) && organ)
 			// Let the borer out before the limb melts with it inside
-			if(organ.borer)
+			if(istype(organ) && organ.borer) // A prosthetic isn't an organ item
 				organ.borer.detach()
 			if(name != LIMB_HEAD)
 				qdel(organ)

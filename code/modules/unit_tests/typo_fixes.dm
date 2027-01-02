@@ -127,3 +127,13 @@
 	TEST_ASSERT(!borer.gcDestroyed, "The borer melted with the limb it was in.")
 	TEST_ASSERT(isturf(borer.loc), "The borer wasn't let out of the limb.")
 	TEST_ASSERT_NULL(borer.host, "The borer is still attached to the slime person.")
+
+/// A prosthetic that comes off a slime person can't hold a borer, and is destroyed like their other limbs.
+/datum/unit_test/typo_fixes/slime_prosthetics/start()
+	for(var/procname in list("robotize", "peggify"))
+		var/mob/living/carbon/human/slime/host = allocate(/mob/living/carbon/human/slime)
+		var/datum/organ/external/arm = host.get_organ(LIMB_LEFT_ARM)
+		call(arm, procname)()
+		var/obj/item/dropped = arm.droplimb(1)
+		TEST_ASSERT(dropped, "A slime person's arm after [procname]() dropped nothing.")
+		TEST_ASSERT(dropped.gcDestroyed, "\The [dropped] was left behind when it came off a slime person.")
