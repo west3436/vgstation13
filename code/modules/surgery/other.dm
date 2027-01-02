@@ -134,6 +134,9 @@
 	if(!container.reagents.has_reagent(PERIDAXON))
 		return 0
 
+	if(istype(container, /obj/item/weapon/reagent_containers/glass) && !container.is_open_container())
+		return 0
+
 	if(!hasorgans(target))
 		return 0
 
@@ -141,7 +144,18 @@
 		return 0
 
 	var/datum/organ/external/affected = target.get_organ(target_zone)
-	return affected.open == 3 && (affected.status & ORGAN_DEAD)
+	return affected && affected.open == 3 && (affected.status & ORGAN_DEAD)
+
+/// Applies one dose from the container to the target's tissue, and returns how many units that was.
+/datum/surgery_step/treat_necrosis/proc/apply_dose(obj/item/weapon/reagent_containers/container, mob/living/carbon/human/target)
+	if(container.reagents.is_empty())
+		return 0
+
+	//technically it's contact, but the reagents are being applied to internal tissue
+	//This has to come before trans_to(), which can leave nothing in the container to react with.
+	container.reagents.reaction(target, INGEST, amount_override = min(container.reagents.total_volume,container.amount_per_transfer_from_this)/(container.reagents.reagent_list.len))
+	. = container.reagents.trans_to(target, container.amount_per_transfer_from_this)
+	container.update_icon()
 
 /datum/surgery_step/treat_necrosis/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/datum/organ/external/affected = target.get_organ(target_zone)
@@ -158,12 +172,10 @@
 
 	var/obj/item/weapon/reagent_containers/container = tool
 
-	var/trans = container.reagents.trans_to(target, container.amount_per_transfer_from_this)
+	var/has_peridaxon = container.reagents.has_reagent(PERIDAXON)
+	var/trans = apply_dose(container, target)
 	if (trans > 0)
-		//technically it's contact, but the reagents are being applied to internal tissue
-		container.reagents.reaction(target, INGEST, amount_override = min(container.reagents.total_volume,container.amount_per_transfer_from_this)/(container.reagents.reagent_list.len))
-
-		if(container.reagents.has_reagent(PERIDAXON))
+		if(has_peridaxon)
 			affected.status &= ~ORGAN_DEAD
 
 		user.visible_message("<span class='notice'>[user] applies [trans] units of the solution to affected tissue in [target]'s [affected.display_name]</span>", \
@@ -177,9 +189,7 @@
 
 	var/obj/item/weapon/reagent_containers/container = tool
 
-	var/trans = container.reagents.trans_to(target, container.amount_per_transfer_from_this)
-	//technically it's contact, but the reagents are being applied to internal tissue
-	container.reagents.reaction(target, INGEST, amount_override = min(container.reagents.total_volume,container.amount_per_transfer_from_this)/(container.reagents.reagent_list.len))
+	var/trans = apply_dose(container, target)
 
 	user.visible_message("<span class='warning'>[user]'s hand slips, applying [trans] units of the solution to the wrong place in [target]'s [affected.display_name] with the [tool]!</span>" , \
 	"<span class='warning'>Your hand slips, applying [trans] units of the solution to the wrong place in [target]'s [affected.display_name] with the [tool]!</span>")
