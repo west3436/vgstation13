@@ -391,7 +391,8 @@ var/stacking_limit = 90
 
 	var/list/datum/dynamic_ruleset/roundstart/candidate_rules = list()
 
-	for (var/j = 1 to (1 + extra_rulesets_amount))
+	var/rulesets_to_pick = 1 + extra_rulesets_amount
+	while (rulesets_to_pick > 0)
 		// 1. Scrapping all the rules with cost above remaining threat level
 		for (var/datum/dynamic_ruleset/roundstart/rule in drafted_rules)
 			if (rule.cost > threat)
@@ -415,8 +416,9 @@ var/stacking_limit = 90
 				stack_trace("rule [chosen_one] failed to choose candidates despite ready() returning 1.")
 				refund_threat(chosen_one.cost)
 				candidate_rules -= chosen_one
-				continue
+				continue // Doesn't count as a pick, so another drafted rule can take its place
 			drafted_rules = trimming_remaining_rules(chosen_one, drafted_rules)
+		rulesets_to_pick--
 
 	// Is THE LIST non-empty ?
 	if (candidate_rules.len > 0)
@@ -493,17 +495,22 @@ var/stacking_limit = 90
 /datum/gamemode/dynamic/proc/execute_delayed_rule(var/datum/dynamic_ruleset/roundstart/delayed/rule, var/forced = FALSE)
 	rule.candidates = player_list.Copy()
 	rule.trim_candidates()
-	if (rule.choose_candidates() && rule.execute())
+	if (!rule.choose_candidates())
+		message_admins("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
+		log_admin("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
+		if (!forced)
+			refund_threat(rule.cost)
+			threat_log += "[worldtime2text()]: Roundstart [rule.name] refunded [rule.cost] (nobody eligible after the delay)"
+		return 0
+	if (rule.execute())//this should never fail since choose_candidates() returned 1
 		rule.stillborn = IsRoundAboutToEnd()
 		executed_rules += rule
 		if (rule.persistent)
 			current_rules += rule
 		return 1
-	message_admins("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
-	log_admin("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
-	if (!forced)
-		refund_threat(rule.cost)
-		threat_log += "[worldtime2text()]: Roundstart [rule.name] refunded [rule.cost] (nobody eligible after the delay)"
+	// No refund, as it may have made some antags before it failed
+	message_admins("DYNAMIC MODE: [rule.name] failed to start after its delay! execute() returned 0.")
+	log_admin("DYNAMIC MODE: [rule.name] failed to start after its delay! execute() returned 0.")
 	return 0
 
 
