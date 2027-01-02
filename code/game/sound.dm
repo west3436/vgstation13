@@ -96,22 +96,29 @@ var/list/sand_sound = list('sound/effects/sand_walk1.ogg', 'sound/effects/sand_w
 	if(turf_source.mute_time > world.time)
 		return
 
+	// This loop runs for every player online on every sound, so whatever is the same for all of them is worked out first
+	var/list/audible_zlevels = GetOpenConnectedZlevels(turf_source)
+	var/turf/portal/P2 = locate(/turf/portal) in turf_source.vis_locs
+	var/heard_by_deaf = (channel == CHANNEL_ADMINMUSIC || channel == CHANNEL_AMBIENCE)
+
 	// Looping through the player list has the added bonus of working for mobs inside containers
 	for (var/mob/player in player_list)
 		if(!player || !player.client)
 			continue
 
-		if(player.is_deaf() && !(channel == CHANNEL_ADMINMUSIC || channel == CHANNEL_AMBIENCE)) //check their hearing for obvious reasons
+		var/turf/player_turf = get_turf(player)
+		if(!player_turf || !(player_turf.z in audible_zlevels))
 			continue
 
-		var/turf/player_turf = get_turf(player)
+		if(get_z_dist(player_turf, turf_source) > Dist)
+			var/turf/portal/P1 = locate(/turf/portal) in player_turf.vis_locs
+			if(!(P1 && get_z_dist(P1, turf_source) <= Dist) && !(P2 && get_z_dist(player_turf, P2) <= Dist) && !(P1 && P2 && get_z_dist(P1, P2) <= Dist))
+				continue
 
-		for(var/z0 in GetOpenConnectedZlevels(turf_source))
-			if (player_turf && turf_source && player_turf.z == z0)
-				var/turf/portal/P1 = locate(/turf/portal) in player_turf.vis_locs
-				var/turf/portal/P2 = locate(/turf/portal) in turf_source.vis_locs
-				if((get_z_dist(player_turf, turf_source) <= Dist) || (P1 && get_z_dist(P1, turf_source) <= Dist) || (P2 && get_z_dist(player_turf, P2) <= Dist) || (P1 && P2 && get_z_dist(P1, P2) <= Dist))
-					player.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, gas_modified, channel, wait, source)
+		if(!heard_by_deaf && player.is_deaf()) //check their hearing for obvious reasons
+			continue
+
+		player.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, gas_modified, channel, wait, source)
 
 var/const/FALLOFF_SOUNDS = 1
 var/const/SURROUND_CAP = 7
