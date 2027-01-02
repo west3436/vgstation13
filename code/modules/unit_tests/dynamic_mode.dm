@@ -135,3 +135,92 @@
 
 	TEST_ASSERT_EQUAL(result, 0, "A forced autotraitor with no candidates was picked.")
 	TEST_ASSERT_EQUAL(dynamic_mode.threat, 50, "A forced autotraitor with no candidates spent threat.")
+
+/// A rule that is drafted again must choose from scratch, not keep the players it chose the last time.
+/datum/unit_test/dynamic/choose_again/start()
+	if(!..())
+		return
+	var/mob/first = allocate(/mob/living/carbon/human)
+	var/mob/second = allocate(/mob/living/carbon/human)
+
+	var/datum/dynamic_ruleset/midround/autotraitor/autotraitor = new()
+	autotraitor.living_players = list(first)
+	autotraitor.choose_candidates()
+	autotraitor.living_players = list(second)
+	autotraitor.choose_candidates()
+	check_assigned(autotraitor, second)
+
+	for(var/rule_type in list(/datum/dynamic_ruleset/midround/malf, /datum/dynamic_ruleset/latejoin/infiltrator, /datum/dynamic_ruleset/roundstart/delayed/revs))
+		var/datum/dynamic_ruleset/rule = new rule_type
+		rule.candidates = list(first)
+		rule.choose_candidates()
+		rule.candidates = list(second)
+		rule.choose_candidates()
+		check_assigned(rule, second)
+
+/datum/unit_test/dynamic/choose_again/proc/check_assigned(var/datum/dynamic_ruleset/rule, var/mob/expected)
+	TEST_ASSERT_EQUAL(rule.assigned.len, 1, "[rule.type] kept the player it chose the last time.")
+	TEST_ASSERT_EQUAL(rule.assigned[1], expected, "[rule.type] didn't choose its only candidate.")
+
+/// Midround malf only takes AIs that pass the usual checks, and costs nothing without one.
+/datum/unit_test/dynamic/midround_malf_without_ai/start()
+	if(!..())
+		return
+	dynamic_mode.threat = 50
+	dynamic_mode.midround_threat = 50
+	var/datum/dynamic_ruleset/midround/malf/rule = new()
+	TEST_ASSERT(rule.cost <= dynamic_mode.threat, "the malf rule costs [rule.cost], more than the [dynamic_mode.threat] threat this test gives it, so the test proves nothing")
+
+	// Nobody is connected to this AI, so trim_list() turns it down.
+	var/mob/living/silicon/ai/unmanned = allocate(/mob/living/silicon/ai, null, null, null, TRUE)
+	rule.candidates = list(CURRENT_LIVING_PLAYERS = list(unmanned), CURRENT_LIVING_ANTAGS = list(), CURRENT_DEAD_PLAYERS = list(), CURRENT_OBSERVERS = list())
+	var/old_z = map.zCentcomm
+	map.zCentcomm = 0 // The test area is on it, and AIs on it are turned down anyway
+	rule.trim_candidates()
+	map.zCentcomm = old_z
+	TEST_ASSERT_EQUAL(rule.candidates.len, 0, "Midround malf took an AI that was trimmed from the living players.")
+
+	TEST_ASSERT_EQUAL(dynamic_mode.picking_specific_rule(rule, 1), 0, "A forced midround malf was picked without an AI.")
+	TEST_ASSERT_EQUAL(dynamic_mode.threat, 50, "A forced midround malf without an AI spent threat.")
+	TEST_ASSERT(!find_active_faction_by_type(/datum/faction/malf), "A forced midround malf without an AI made an empty faction.")
+
+/// Headrevs are the players chosen after the delay. With nobody left to choose, the threat comes back unless the rule was forced.
+/datum/unit_test/dynamic/headrevs/start()
+	if(!..())
+		return
+	var/datum/dynamic_ruleset/roundstart/delayed/revs/rule = new()
+	dynamic_mode.threat_level = 100
+	dynamic_mode.threat = 50
+	rule.assigned = list(allocate(/mob/living/carbon/human)) // chosen at round start, logged out since
+	TEST_ASSERT_EQUAL(dynamic_mode.execute_delayed_rule(rule, TRUE), 0, "A forced revolution started without candidates.")
+	TEST_ASSERT_EQUAL(dynamic_mode.threat, 50, "A forced revolution refunded threat it never cost.")
+	TEST_ASSERT_EQUAL(dynamic_mode.execute_delayed_rule(rule), 0, "A revolution started without candidates.")
+	TEST_ASSERT_EQUAL(dynamic_mode.threat, 50 + rule.cost, "A revolution without candidates didn't refund its threat.")
+	TEST_ASSERT(!find_active_faction_by_type(/datum/faction/revolution), "A revolution without candidates made a faction.")
+
+	var/list/chosen = list()
+	for(var/i in 1 to 2)
+		var/mob/living/carbon/human/H = allocate(/mob/living/carbon/human)
+		H.mind = new /datum/mind("unittest[i]")
+		H.mind.current = H
+		chosen += H
+	rule.candidates = chosen.Copy()
+	TEST_ASSERT(rule.choose_candidates(), "The revolution didn't choose its candidates.")
+	rule.execute()
+	for(var/mob/living/carbon/human/H in chosen)
+		TEST_ASSERT(isrevhead(H), "A player chosen for the revolution isn't a headrev.")
+	var/datum/faction/revolution/faction = find_active_faction_by_type(/datum/faction/revolution)
+	TEST_ASSERT_EQUAL(faction.members.len, 2, "Wrong number of headrevs.")
+
+/// Paying for the changeling rule always gets at least one.
+/datum/unit_test/dynamic/changeling_count/start()
+	if(!..())
+		return
+	dynamic_mode.threat = 100
+	for(var/pop in list(1, 11, 12, 24, 60))
+		var/datum/dynamic_ruleset/roundstart/changeling/rule = new()
+		dynamic_mode.roundstart_pop_ready = pop
+		for(var/i in 1 to 3)
+			rule.candidates += allocate(/mob/living/carbon/human)
+		TEST_ASSERT(rule.choose_candidates(), "No changeling was chosen with [pop] players ready.")
+		TEST_ASSERT_EQUAL(rule.assigned.len, pop < 24 ? 1 : 2, "Wrong number of changelings with [pop] players ready.")
