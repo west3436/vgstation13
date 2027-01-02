@@ -142,9 +142,6 @@ var/creating_arena = FALSE
 	return ..(spell_to_add, spell_base, master_type, iswizard, on_added)
 
 /mob/dead/observer/Destroy()
-	var/datum/gamemode/dynamic/dyn_mode = ticker.mode
-	if (istype(dyn_mode))
-		dyn_mode.dead_players -= src
 	unregister_event(/event/after_move, src, nameof(src::update_holomaps()))
 	QDEL_NULL(station_holomap)
 	ghostMulti = null

@@ -208,12 +208,6 @@
 /datum/dynamic_ruleset/proc/trim_candidates()
 	return
 
-//Lets go of a mob that is being deleted
-/datum/dynamic_ruleset/proc/mob_destroyed(var/mob/M)
-	candidates -= M
-	assigned -= M
-	applicants -= M
-
 /datum/dynamic_ruleset/Topic(var/href, var/list/href_list)
 	if(href_list["signup"])
 		var/mob/M = usr

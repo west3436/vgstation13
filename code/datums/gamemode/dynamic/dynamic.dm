@@ -761,9 +761,27 @@ var/stacking_limit = 90
 	living_antags -= M
 	dead_players -= M
 	list_observers -= M
-	for (var/datum/dynamic_ruleset/DR in roundstart_rules + latejoin_rules + midround_rules + executed_rules)
-		DR.mob_destroyed(M)
-	forced_latejoin_rule?.mob_destroyed(M)
+	var/list/rules = roundstart_rules + latejoin_rules + midround_rules + executed_rules
+	if (forced_latejoin_rule)
+		rules += forced_latejoin_rule
+	var/list/groups = list(CURRENT_LIVING_PLAYERS, CURRENT_LIVING_ANTAGS, CURRENT_DEAD_PLAYERS, CURRENT_OBSERVERS)
+	for (var/datum/dynamic_ruleset/DR in rules)//every deleted mob comes through here, so this does without a proc call per ruleset
+		DR.candidates -= M
+		DR.assigned -= M
+		DR.applicants -= M
+		var/datum/dynamic_ruleset/midround/midround_rule = DR
+		if (!istype(midround_rule))
+			continue
+		midround_rule.living_players -= M
+		midround_rule.living_antags -= M
+		midround_rule.dead_players -= M
+		midround_rule.list_observers -= M
+		if (!DR.candidates.len)
+			continue
+		for (var/group in groups)
+			var/list/players = DR.candidates[group]//null for the rulesets that turn candidates into a plain list of mobs
+			if (players)
+				players -= M
 
 //Regenerate threat, but no more than our original threat level.
 /datum/gamemode/dynamic/proc/refund_threat(var/regain)

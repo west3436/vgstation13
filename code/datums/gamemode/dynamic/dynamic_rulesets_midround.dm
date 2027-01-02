@@ -54,17 +54,6 @@
 	dead_players = trim_list(candidates[CURRENT_DEAD_PLAYERS], observer_override = TRUE)
 	list_observers = trim_list(candidates[CURRENT_OBSERVERS], observer_override = TRUE)
 
-/datum/dynamic_ruleset/midround/mob_destroyed(var/mob/M)
-	..()
-	living_players -= M
-	living_antags -= M
-	dead_players -= M
-	list_observers -= M
-	for(var/group in list(CURRENT_LIVING_PLAYERS, CURRENT_LIVING_ANTAGS, CURRENT_DEAD_PLAYERS, CURRENT_OBSERVERS))
-		var/list/players = candidates[group]//null for the rulesets that turn candidates into a plain list of mobs
-		if(players)
-			players -= M
-
 //Added observer_override for when we want to count dead players and observers without
 //caring too much about their preferences nor their assigned roles.
 //To be used for trimming dead_players and list_observers.
@@ -141,7 +130,9 @@
 	searching = 1
 	recruitment = new(1 MINUTES, src)
 	var/icon/logo_icon = icon('icons/logos.dmi', logo)
+	var/list/polled = list()//weakrefs, as some of these mobs may be deleted before applications close
 	for(var/mob/M in possible_volunteers)
+		polled += makeweakref(M)
 		if(!can_volunteer(M) || M.client.is_afk())
 			continue
 
@@ -149,11 +140,17 @@
 		window_flash(M.client)
 		M << sound('sound/voice/preparetofight.ogg', volume = 75)
 
+	close_applications(polled)
+
+//Apart from send_applications(), as a spawn() holds on to every mob its proc has looped over, and the garbage collector doesn't wait that long
+/datum/dynamic_ruleset/midround/from_ghosts/proc/close_applications(var/list/polled)
 	spawn(1 MINUTES)
 		searching = 0
 		QDEL_NULL(recruitment)
-		for(var/mob/M in possible_volunteers)
-			if(!M.client || jobban_isbanned(M, role_category))
+		var/icon/logo_icon = icon('icons/logos.dmi', logo)
+		for(var/datum/weakref/ref in polled)
+			var/mob/M = ref.get()
+			if(!M?.client || jobban_isbanned(M, role_category))
 				continue
 			to_chat(M, "[logo ? "[bicon(logo_icon)]" : ""]<span class='recruit'>Applications for [initial(role_category.id)] are now closed.</span>[logo ? "[bicon(logo_icon)]" : ""]")
 		if(!applicants || applicants.len <= 0)

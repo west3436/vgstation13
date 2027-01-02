@@ -180,6 +180,20 @@
 		if(player in holders[name])
 			TEST_FAIL("A deleted mob is still in [name].")
 
+/// Applications stay open for longer than the garbage collector waits, so nothing may hold on to the polled mobs until then.
+/datum/unit_test/dynamic/polled_mobs
+	ruletype = /datum/dynamic_ruleset/midround/from_ghosts/ninja
+
+/datum/unit_test/dynamic/polled_mobs/start()
+	if(!..())
+		return
+	var/mob/player = allocate(/mob/dead/observer)
+	var/references = refcount(player)
+	var/datum/dynamic_ruleset/midround/from_ghosts/ghost_rule = ruleset
+	ghost_rule.send_applications(list(player))
+	TEST_ASSERT(ghost_rule.searching, "The ruleset isn't taking applications, so this test proves nothing.")
+	TEST_ASSERT_EQUAL(refcount(player), references, "references to a mob that was offered a ghost role")
+
 /// Becoming a grue or a pulse demon deletes the latejoiner's old body. Not a latejoin subtype, as every Dynamic round would get it.
 /datum/dynamic_ruleset/body_swap_test
 	name = "Body Swap Test"
