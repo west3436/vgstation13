@@ -94,6 +94,7 @@
 #include "planet_generation.dm"
 #include "point_blank_damage.dm"
 #include "preferences.dm"
+#include "projectile_damage_icons.dm"
 #include "rad_patches.dm"
 #include "radial_finish.dm"
 #include "radio_speech.dm"
