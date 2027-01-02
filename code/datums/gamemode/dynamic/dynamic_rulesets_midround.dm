@@ -81,7 +81,8 @@
 			if ((M.mind.assigned_role && (M.mind.assigned_role in protected_from_jobs)) || (M.mind.role_alt_title && (M.mind.role_alt_title in protected_from_jobs)))
 				var/probability = initial(role_category.protected_traitor_prob)
 				if (prob(probability))
-					candidates.Remove(M)
+					trimmed_list.Remove(M)
+					continue
 			if ((exclusive_to_jobs.len > 0) && !(M.mind.assigned_role in exclusive_to_jobs))//is the rule exclusive to their job?
 				trimmed_list.Remove(M)
 				continue
@@ -296,6 +297,7 @@
 	return 0
 
 /datum/dynamic_ruleset/midround/autotraitor/choose_candidates()
+	assigned.Cut()
 	if(!living_players.len)
 		return FALSE
 	var/mob/M = pick(living_players)
@@ -328,7 +330,6 @@
 	name = "Malfunctioning AI"
 	role_category = /datum/role/malfAI
 	enemy_jobs = list("Security Officer", "Warden","Detective","Head of Security", "Captain", "Scientist", "Chemist", "Research Director", "Chief Engineer")
-	exclusive_to_jobs = list("AI")
 	required_pop = list(25,25,25,20,20,20,15,15,15,15)
 	required_candidates = 1
 	weight = BASE_RULESET_WEIGHT
@@ -340,16 +341,21 @@
 
 /datum/dynamic_ruleset/midround/malf/trim_candidates()
 	..()
-	candidates = candidates[CURRENT_LIVING_PLAYERS]
-	for(var/mob/living/player in candidates)
-		if(!isAI(player))
-			candidates -= player
-			continue
+	candidates = list()
+	for(var/mob/living/silicon/ai/player in living_players) //By mob and not by job, as an AI built during the round keeps its old job
 		if(player.z == map.zCentcomm)
-			candidates -= player//we don't autotator people on Z=2
-			continue
+			continue//we don't autotator people on Z=2
 		if(player.mind && (player.mind.antag_roles.len > 0))
-			candidates -= player//we don't autotator people with roles already
+			continue//we don't autotator people with roles already
+		candidates += player
+
+/datum/dynamic_ruleset/midround/malf/ready(var/forced = 0)
+	// Even a forced run needs an AI to turn, or the threat is spent on nothing.
+	if(required_candidates > candidates.len)
+		log_admin("Cannot accept [name] ruleset, no eligible AI.")
+		message_admins("Cannot accept [name] ruleset, no eligible AI.")
+		return 0
+	return ..()
 
 /datum/dynamic_ruleset/midround/malf/execute()
 	var/datum/faction/malf/unction = find_active_faction_by_type(/datum/faction/malf)

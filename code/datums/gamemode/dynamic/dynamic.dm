@@ -410,6 +410,9 @@ var/stacking_limit = 90
 			spend_threat(chosen_one.cost)
 			if(!chosen_one.choose_candidates())
 				stack_trace("rule [chosen_one] failed to choose candidates despite ready() returning 1.")
+				refund_threat(chosen_one.cost)
+				candidate_rules -= chosen_one
+				continue
 			drafted_rules = trimming_remaining_rules(chosen_one, drafted_rules)
 
 	// Is THE LIST non-empty ?
@@ -558,9 +561,8 @@ var/stacking_limit = 90
 	if (new_rule && (forced || new_rule.acceptable()))
 		new_rule.candidates = current_players.Copy()
 		new_rule.trim_candidates()
-		if (new_rule.ready(forced))
+		if (new_rule.ready(forced) && new_rule.choose_candidates())
 			spend_threat(new_rule.cost)
-			new_rule.choose_candidates()
 			threat_log += "[worldtime2text()]: Forced rule [new_rule.name] spent [new_rule.cost]"
 			dynamic_stats.measure_threat(threat)
 			if (new_rule.execute())//this should never fail since ready() returned 1
@@ -630,8 +632,7 @@ var/stacking_limit = 90
 					rule.candidates = list()
 					rule.candidates = current_players.Copy()
 					rule.trim_candidates()
-					if (rule.ready())
-						rule.choose_candidates()
+					if (rule.ready() && rule.choose_candidates())
 						drafted_rules[rule] = rule.get_weight()
 
 			if (drafted_rules.len > 0)
