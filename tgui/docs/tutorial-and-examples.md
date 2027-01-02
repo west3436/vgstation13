@@ -104,6 +104,11 @@ that this input has been handled. When `ui_act` eventually returns, a value of
 This is important for UIs that do not auto-update, as otherwise the user will
 not be able to see the interface update based on thier actions.
 
+UIs do not auto-update by default. If the data changes without a click in the
+window, call `SStgui.update_uis(src)` where it changes. If it changes all the
+time, like a pressure or a timer, call `ui.set_autoupdate(TRUE)` after
+`ui.open()` to resend `ui_data` about once a second.
+
 ### Frontend
 
 Finally, let's make a React Component for your interface. This is also

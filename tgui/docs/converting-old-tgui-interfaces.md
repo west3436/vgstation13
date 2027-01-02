@@ -6,7 +6,7 @@ This guide is going to assume you already know roughly how tgui-next works, how 
 
 Backend in almost every case does not require any changes. In particularly heavy ui cases, something to be aware of is the new `ui_static_data()` proc. This proc allows you to split some data sent to the interface off into data that will only be sent on ui initialize and when manually updated by elsewhere in the code. Useful for things like cargo where you have a very large set of mostly identical code.
 
-Keep in mind that for uis where *all* data doesn't need to be live updating, you can just toggle off autoupdate for the ui instead of messing with static data.
+Keep in mind that uis don't update on their own unless you turn that on with `ui.set_autoupdate(TRUE)`. If none of the data is live, leave it off and call `SStgui.update_uis(src)` where something changes, instead of messing with static data.
 
 ## Frontend
 
