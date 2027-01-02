@@ -170,7 +170,7 @@ text("<A href='?src=\ref[src];operation=oddbutton'>[src.oddbutton ? "Yes" : "No"
 	return !cleaning
 
 /obj/machinery/bot/cleanbot/process_bot()
-	if(can_abandon_target())
+	if(!cleaning && can_abandon_target())
 		find_target()
 
 	decay_oldtargets()
