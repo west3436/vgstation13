@@ -11,6 +11,7 @@
 #include "autolathe.dm"
 #include "base_turf.dm"
 #include "borer.dm"
+#include "broken_buttons.dm"
 #include "bug_report.dm"
 #include "cardinal_dir.dm"
 #include "chair_overlays.dm"
