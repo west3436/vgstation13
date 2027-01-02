@@ -157,7 +157,7 @@
 // -- Currently a copypaste of traitors. Could be fixed to be less copy & paste.
 /datum/dynamic_ruleset/roundstart/changeling/choose_candidates()
 	//Check to see how many lings the ruleset supports and if there are enough candidates.
-	var/num_changelings = min(min(floor(mode.roundstart_pop_ready / pop_per_ling), maximum_lings), candidates.len)
+	var/num_changelings = min(clamp(floor(mode.roundstart_pop_ready / pop_per_ling), 1, maximum_lings), candidates.len)
 	for (var/i = 1 to num_changelings)
 		if(i > 1)
 			if((mode.threat > additional_cost))
