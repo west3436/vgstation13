@@ -389,7 +389,8 @@
 		"dermaline_amount" = H.reagents.get_reagent_amount(DERMALINE),
 		"blood_amount" = H.vessel.get_reagent_amount(BLOOD),
 		"all_chems" = H.reagents.reagent_list,
-		"disabilities" = H.sdisabilities,
+		"disabilities" = H.disabilities,
+		"sdisabilities" = H.sdisabilities,
 		"tg_diseases_list" = H.viruses,
 		"lung_ruptured" = H.is_lung_ruptured(),
 		"brain_issues" = H.format_brain_issues(),
@@ -615,7 +616,7 @@
 
 	if(occ["sdisabilities"] & BLIND)
 		dat += text("<font color='red'>Cataracts detected.</font><BR>")
-	if(occ["sdisabilities"] & NEARSIGHTED)
+	if(occ["disabilities"] & NEARSIGHTED)
 		dat += text("<font color='red'>Retinal misalignment detected.</font><BR>")
 	return dat
 
