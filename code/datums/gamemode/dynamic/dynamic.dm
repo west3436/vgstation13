@@ -323,7 +323,10 @@ var/stacking_limit = 90
 						var/datum/dynamic_ruleset/roundstart/delayed/delayed_ruleset = rule
 						message_admins("DYNAMIC MODE: with a delay of [delayed_ruleset.delay/10] seconds.")
 						log_admin("DYNAMIC MODE: with a delay of [delayed_ruleset.delay/10] seconds.")
-						pick_delay(rule)
+						pick_delay(rule, TRUE)
+						for(var/mob/M in rule.assigned) // Kept for when the delay is over
+							candidates -= M
+						continue
 
 					if (rule.execute())//this should never fail since ready() returned 1
 						rule.stillborn = IsRoundAboutToEnd()
@@ -479,20 +482,29 @@ var/stacking_limit = 90
 		log_admin("DYNAMIC MODE: ....except not because whomever coded that ruleset forgot some cases in ready() apparently! execute() returned 0.")
 		return 0
 
-/datum/gamemode/dynamic/proc/pick_delay(var/datum/dynamic_ruleset/roundstart/delayed/rule)
+// forced: whether the rule was forced, and so didn't cost any threat
+/datum/gamemode/dynamic/proc/pick_delay(var/datum/dynamic_ruleset/roundstart/delayed/rule, var/forced = FALSE)
 	spawn()
 		sleep(rule.delay)
-		rule.candidates = player_list.Copy()
-		rule.trim_candidates()
-		if (rule.execute())//this should never fail since ready() returned 1
-			rule.stillborn = IsRoundAboutToEnd()
-			executed_rules += rule
-			if (rule.persistent)
-				current_rules += rule
-		else
-			message_admins("DYNAMIC MODE: ....except not because whomever coded that ruleset forgot some cases in ready() apparently! execute() returned 0.")
-			log_admin("DYNAMIC MODE: ....except not because whomever coded that ruleset forgot some cases in ready() apparently! execute() returned 0.")
+		execute_delayed_rule(rule, forced)
 	return 1
+
+// -- The delay is over: choosing among those who are still eligible now, then executing the rule.
+/datum/gamemode/dynamic/proc/execute_delayed_rule(var/datum/dynamic_ruleset/roundstart/delayed/rule, var/forced = FALSE)
+	rule.candidates = player_list.Copy()
+	rule.trim_candidates()
+	if (rule.choose_candidates() && rule.execute())
+		rule.stillborn = IsRoundAboutToEnd()
+		executed_rules += rule
+		if (rule.persistent)
+			current_rules += rule
+		return 1
+	message_admins("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
+	log_admin("DYNAMIC MODE: [rule.name] has nobody eligible left after its delay.")
+	if (!forced)
+		refund_threat(rule.cost)
+		threat_log += "[worldtime2text()]: Roundstart [rule.name] refunded [rule.cost] (nobody eligible after the delay)"
+	return 0
 
 
 /datum/gamemode/dynamic/proc/picking_latejoin_rule(var/list/drafted_rules = list())

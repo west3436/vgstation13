@@ -740,7 +740,9 @@ Assign your candidates in choose_candidates() instead.
 			candidates.Remove(P)
 			continue
 
+// Runs at round start, to keep these players out of the other rulesets, and again after the delay, for the actual headrevs.
 /datum/dynamic_ruleset/roundstart/delayed/revs/choose_candidates()
+	assigned.Cut()
 	var/max_canditates = 4
 	for(var/i = 1 to max_canditates)
 		if(candidates.len <= 0)
@@ -748,15 +750,13 @@ Assign your candidates in choose_candidates() instead.
 		var/mob/M = pick(candidates)
 		assigned += M
 		candidates -= M
-		assigned_ckeys += M.ckey
 	return (assigned.len > 0)
 
 /datum/dynamic_ruleset/roundstart/delayed/revs/execute()
 	var/datum/faction/revolution/R = find_active_faction_by_type(/datum/faction/revolution)
 	if (!R)
 		R = ticker.mode.CreateFaction(/datum/faction/revolution, null, 1)
-	for (var/rev_ckey in assigned_ckeys)
-		var/mob/M = find_player_by_ckey(rev_ckey)
+	for (var/mob/M in assigned)
 		var/datum/role/revolutionary/leader/lenin = new
 		lenin.AssignToRole(M.mind, 1, 1)
 		R.HandleRecruitedRole(lenin)
@@ -949,7 +949,10 @@ var/antag_madness = ANTAG_MADNESS_OFF
 							var/datum/dynamic_ruleset/roundstart/delayed/delayed_ruleset = rule
 							message_admins("ANTAG MADNESS: with a delay of [delayed_ruleset.delay/10] seconds.")
 							log_admin("ANTAG MADNESS: with a delay of [delayed_ruleset.delay/10] seconds.")
-							mode.pick_delay(rule)
+							mode.pick_delay(rule, TRUE)
+							for(var/mob/M in rule.assigned) // Kept for when the delay is over
+								candidates -= M
+							continue
 
 						if (rule.execute())
 							rule.stillborn = IsRoundAboutToEnd()

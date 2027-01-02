@@ -60,7 +60,6 @@
 /datum/dynamic_ruleset/roundstart/delayed/ // Executed with a 30 seconds delay
 	var/delay = 30 SECONDS
 	var/required_type = /mob/living/carbon/human // No ghosts, new players or silicons allowed.
-	var/assigned_ckeys = list()
 
 /datum/dynamic_ruleset/latejoin//Can be drafted when a player joins the server
 
@@ -311,6 +310,9 @@
 			candidates.Remove(P) // Can be a new_player, etc.
 			continue
 		if (!P.client || !P.mind || !P.mind.assigned_role || P.mind.antag_roles.len)//are they connected? Are they an antag already?
+			candidates.Remove(P)
+			continue
+		if (P.stat == DEAD) // They may have died during the delay.
 			candidates.Remove(P)
 			continue
 		if (!P.client.desires_role(role_id) || jobban_isbanned(P, role_id) || isantagbanned(P) || (role_category_override && jobban_isbanned(P, role_category_override)))//are they willing and not antag-banned?
