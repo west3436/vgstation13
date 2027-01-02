@@ -267,7 +267,13 @@ var/global/powernets_broke = 0
 			var/obj/structure/cable/C = P
 			if(C.powernet != PN)					// add it to the powernet, if it isn't already there
 				PN.add_cable(C)
-			worklist |= C.get_connections()	//get adjacents power objects, with or without a powernet
+			for(var/datum/D in C.get_connections())	//get adjacents power objects, with or without a powernet
+				if(istype(D, /obj/structure/cable))
+					var/obj/structure/cable/neighbour = D
+					if(neighbour.powernet == PN)	// already found. Checking this instead of searching the worklist keeps big networks cheap
+						continue
+					PN.add_cable(neighbour)
+				worklist += D
 
 		if(istype(P, /datum/power_connection))
 			var/datum/power_connection/C = P
