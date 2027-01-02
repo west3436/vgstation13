@@ -102,6 +102,10 @@ jobs:
           rc=0
           grep -rnE --include='*.dm' '\bflick\([[:space:]]*(src[[:space:]]*,|[A-Za-z0-9_.]+[[:space:]]*,[[:space:]]*")' code || rc=$?
           [ $rc -eq 1 ] # 0 is a match, and 2 is grep failing
+      - name: Look for !x == y and a spawn() with nothing indented under it
+        run: |
+          python tools/ci/check_typos_test.py
+          python tools/ci/check_typos.py
 
       # OpenDream linting
       - name: Setup .NET SDK

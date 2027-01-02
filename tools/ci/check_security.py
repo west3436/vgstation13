@@ -52,17 +52,25 @@ RANGE_CHECK = re.compile(r"\b(?:in_range|is_in_range|Adjacent|get_dist)\(|\busr\
 TOKEN = re.compile(r"""//[^\n]*|/\*|\*/|\{"|"\}|\\.|["'\[\]\n]""", re.S)
 
 
-def without_comments(text):
-    """Blanks out the comments, keeping every line and column where it was."""
+def blank(text):
+    return re.sub(r"[^\n]", " ", text)
+
+
+def without_comments(text, keep_strings=True):
+    """Blanks out the comments, keeping every line and column where it was. Without keep_strings, it blanks out the
+    text in strings too, but not the [expressions] in them."""
     out, last = [], 0
     stack = []  # what we are inside of: a kind of string, or [ in a string
     comment = 0
     for token in TOKEN.finditer(text):
         value, start = token.group(), token.start()
+        if not (keep_strings or comment) and stack and stack[-1] != "[":
+            out.append(blank(text[last:start]))
+            last = start
         if comment:
             comment += (value == "/*") - (value == "*/")
             if not comment:
-                out.append(re.sub(r"[^\n]", " ", text[last:token.end()]))
+                out.append(blank(text[last:token.end()]))
                 last = token.end()
             continue
         inside = stack[-1] if stack else ""
@@ -76,6 +84,8 @@ def without_comments(text):
             last, comment = start, 1
         elif in_code and value in ('"', "'", '{"'):
             stack.append(value)
+            out.append(text[last:token.end()])
+            last = token.end()
         elif in_code and value == "[" and inside == "[":
             stack.append("[")
         elif value == "]" and inside == "[":
